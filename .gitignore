@@ -1,0 +1,17 @@
+/vendor/
+/node_modules/
+.env
+.phpunit.cache/
+.phpunit.result.cache
+/storage/uploads/*
+/storage/projects/*
+/storage/previews/*
+/storage/exports/*
+/storage/temporary/*
+/storage/logs/*
+/storage/cache/*
+!/storage/**/.gitkeep
+.DS_Store
+.idea/
+.vscode/
+*.log

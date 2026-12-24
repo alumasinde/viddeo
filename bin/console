@@ -1,0 +1,114 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+$app = require dirname(__DIR__) . '/bootstrap/app.php';
+
+use App\Core\Database\Database;
+use App\Core\Database\Migrator;
+use App\Core\Queue\Worker;
+use App\Core\Support\Crypto;
+
+$argv = $_SERVER['argv'];
+$command = $argv[1] ?? 'help';
+$options = [];
+foreach (array_slice($argv, 2) as $arg) {
+    if (preg_match('/^--([a-z\-]+)(?:=(.*))?$/', $arg, $m)) {
+        $options[$m[1]] = $m[2] ?? true;
+    }
+}
+$out = fn (string $line) => fwrite(STDOUT, $line . PHP_EOL);
+
+try {
+    switch ($command) {
+        case 'key:generate':
+            $key = Crypto::generateKey();
+            $envFile = base_path('.env');
+            if (!is_file($envFile)) {
+                copy(base_path('.env.example'), $envFile);
+            }
+            $env = (string) file_get_contents($envFile);
+            $env = preg_match('/^APP_KEY=.*$/m', $env) ? preg_replace('/^APP_KEY=.*$/m', 'APP_KEY=' . $key, $env) : $env . "\nAPP_KEY={$key}\n";
+            file_put_contents($envFile, $env);
+            $out('Application key set.');
+            break;
+
+        case 'migrate':
+            $migrator = new Migrator($app->get(Database::class), (string) config('app.paths.migrations'));
+            if (isset($options['fresh'])) {
+                $migrator->fresh();
+                $out('Dropped all tables.');
+            }
+            $ran = $migrator->migrate($out);
+            $out($ran === [] ? 'Nothing to migrate.' : 'Migrated ' . count($ran) . ' file(s).');
+            if (isset($options['seed'])) {
+                $db = $app->get(Database::class);
+                require base_path('database/seeds/DatabaseSeeder.php');
+                $out('Seeded.');
+            }
+            break;
+
+        case 'db:seed':
+            $db = $app->get(Database::class);
+            require base_path('database/seeds/DatabaseSeeder.php');
+            if (isset($options['demo'])) {
+                require base_path('database/seeds/DemoSeeder.php');
+            }
+            $out('Database seeded.');
+            break;
+
+        case 'user:create-admin':
+            $email = (string) ($options['email'] ?? '');
+            $password = (string) ($options['password'] ?? '');
+            $name = (string) ($options['name'] ?? 'Administrator');
+            if ($email === '' || strlen($password) < 10) {
+                throw new InvalidArgumentException('Usage: user:create-admin --email=you@example.com --password=min10chars [--name=Name]');
+            }
+            $user = $app->get(App\Services\AuthService::class)->register($name, $email, $password, 'super_admin');
+            $out("Admin created: {$user['email']}");
+            break;
+
+        case 'queue:work':
+            $queues = explode(',', (string) ($options['queue'] ?? 'default,media,render,cleanup,ai'));
+            $out('Worker ' . $app->get(Worker::class)->id() . ' listening on: ' . implode(', ', $queues));
+            $app->get(Worker::class)->run($queues, isset($options['once']), (int) ($options['sleep'] ?? 2), (int) ($options['max-jobs'] ?? 0), $out);
+            break;
+
+        case 'schedule:run':
+            // Run from cron every minute: * * * * * php bin/console schedule:run
+            $app->get(App\Services\Scheduler::class)->run($out);
+            break;
+
+        case 'storage:cleanup':
+            $report = $app->get(App\Services\Media\StorageCleanupService::class)->run();
+            foreach ($report as $k => $v) {
+                $out(str_pad($k, 28) . $v);
+            }
+            break;
+
+        case 'routes':
+            $router = $app->get(App\Core\Kernel::class) ? $app->get(App\Core\Http\Router::class) : null;
+            foreach ($router->routes() as $r) {
+                $out(str_pad($r['method'], 7) . $r['pattern']);
+            }
+            break;
+
+        default:
+            $out("Viddeo console\n");
+            $out('  key:generate                 Generate APP_KEY in .env');
+            $out('  migrate [--fresh] [--seed]   Run database migrations');
+            $out('  db:seed [--demo]             Seed base data (and optional demo content)');
+            $out('  user:create-admin --email= --password= [--name=]');
+            $out('  queue:work [--queue=a,b] [--once] [--max-jobs=n]');
+            $out('  schedule:run                 Periodic maintenance (cron every minute)');
+            $out('  storage:cleanup              Apply storage retention policies');
+            $out('  routes                       List routes');
+    }
+} catch (Throwable $e) {
+    fwrite(STDERR, 'Error: ' . $e->getMessage() . PHP_EOL);
+    if (isset($options['verbose'])) {
+        fwrite(STDERR, $e->getTraceAsString() . PHP_EOL);
+    }
+    exit(1);
+}
