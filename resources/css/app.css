@@ -30,3 +30,16 @@
   .toast { @apply pointer-events-auto rounded-lg bg-ink-900 px-4 py-2.5 text-sm text-white shadow-pop; }
   .thumb { @apply relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-ink-100; }
 }
+
+@layer components {
+  .ve .ve-btn { @apply rounded-md px-2 py-1 text-xs text-ink-200 hover:bg-white/10 disabled:opacity-40; }
+  .ve .ve-input { @apply rounded-md border border-white/10 bg-ink-800 px-2 py-1 text-xs text-ink-100 focus:border-brand-500 focus:outline-none; }
+  .ve .ve-tab { @apply flex w-14 flex-col items-center gap-1 rounded-lg py-2 text-ink-300 hover:bg-white/5; }
+  .ve .ve-tab.active { @apply bg-white/10 text-white; }
+  .ve .ve-dot { @apply h-2.5 w-2.5 rounded-full bg-current; }
+  .ve .ve-label { @apply mb-1 mt-3 block text-[11px] font-medium uppercase tracking-wide text-ink-400; }
+  .ve .ve-card { @apply cursor-pointer overflow-hidden rounded-lg border border-white/10 bg-ink-800 hover:border-brand-500; }
+  .ve .clip { @apply absolute top-1 bottom-1 cursor-grab overflow-hidden rounded-md border text-[11px] text-white; }
+  .ve .clip.selected { @apply ring-2 ring-white; }
+  .ve .clip .handle { @apply absolute top-0 z-10 h-full w-2 cursor-ew-resize bg-white/0 hover:bg-white/40; }
+}
