@@ -245,3 +245,5 @@ $providers = [
 foreach ($providers as $slug => [$name, $driver, $caps, $enabled, $priority]) {
     $db->query('INSERT IGNORE INTO ai_providers (slug, name, driver, capabilities, is_enabled, priority, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [$slug, $name, $driver, json_encode($caps), $enabled ? 1 : 0, $priority, $now, $now]);
 }
+
+require __DIR__ . '/TemplateSeeder.php';

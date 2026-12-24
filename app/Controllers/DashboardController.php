@@ -43,7 +43,7 @@ final class DashboardController extends Controller
             'exportsUsed' => $this->entitlements->usedThisPeriod($wsId, 'exports'),
             'projectCount' => (int) $this->db->fetchValue("SELECT COUNT(*) FROM projects WHERE workspace_id = ? AND status <> 'trashed'", [$wsId]),
             'exports' => $this->db->fetchAll('SELECT e.uuid, e.format, e.status, e.progress, e.created_at, p.title FROM exports e JOIN projects p ON p.id = e.project_id WHERE e.workspace_id = ? AND e.user_id = ? ORDER BY e.id DESC LIMIT 5', [$wsId, $uid]),
-            'brandKits' => $this->db->fetchAll('SELECT uuid, name, colors FROM brand_kits WHERE workspace_id = ? ORDER BY name LIMIT 4', [$wsId]),
+            'brandKits' => $this->db->fetchAll('SELECT uuid, name, colors FROM brand_kits WHERE workspace_id = ? AND deleted_at IS NULL ORDER BY is_default DESC, name LIMIT 4', [$wsId]),
             'notificationsList' => $this->notifications->forUser($uid, 5),
             'presets' => (array) config('editor.presets', []),
         ]);

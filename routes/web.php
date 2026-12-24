@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\BrandKitController;
 use App\Controllers\DashboardController;
 use App\Controllers\ExportController;
 use App\Controllers\MediaController;
 use App\Controllers\ProjectController;
+use App\Controllers\TemplateController;
 use App\Controllers\WorkspaceController;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
@@ -30,6 +32,9 @@ return function (Router $router): void {
         $r->get('/projects/{uuid}/edit', [ProjectController::class, 'edit'], 'projects.edit');
         $r->get('/projects/{uuid}/thumbnail', [ProjectController::class, 'thumbnail']);
         $r->get('/media', [MediaController::class, 'index'], 'media');
+        $r->get('/templates', [TemplateController::class, 'index'], 'templates');
+        $r->get('/templates/{uuid}/thumbnail', [TemplateController::class, 'thumbnail']);
+        $r->get('/brand-kits', [BrandKitController::class, 'index'], 'brand-kits');
         $r->get('/exports', [ExportController::class, 'index'], 'exports');
         $r->get('/exports/{uuid}/download', [ExportController::class, 'download'], 'exports.download');
         $r->get('/media/{uuid}/{variant:file|thumbnail|proxy|waveform}', [MediaController::class, 'file'], 'media.file');

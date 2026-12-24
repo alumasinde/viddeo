@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\BrandKitController;
 use App\Controllers\ExportController;
 use App\Controllers\MediaController;
 use App\Controllers\NotificationController;
 use App\Controllers\ProjectController;
+use App\Controllers\TemplateController;
 use App\Controllers\WorkspaceController;
 use App\Core\Http\Router;
 
@@ -32,6 +34,27 @@ return function (Router $router): void {
         $r->post('/projects/{uuid}/thumbnail', [ProjectController::class, 'uploadThumbnail']);
         $r->get('/projects/{uuid}/versions', [ProjectController::class, 'versions']);
         $r->post('/projects/{uuid}/versions/{id:\d+}/restore', [ProjectController::class, 'restoreVersion']);
+
+        $r->get('/templates', [TemplateController::class, 'apiIndex']);
+        $r->get('/template-categories', [TemplateController::class, 'categories']);
+        $r->get('/templates/{uuid}', [TemplateController::class, 'show']);
+        $r->get('/templates/{uuid}/document', [TemplateController::class, 'document']);
+        $r->post('/templates/{uuid}/use', [TemplateController::class, 'use']);
+        $r->post('/templates/{uuid}/favourite', [TemplateController::class, 'favourite']);
+        $r->patch('/templates/{uuid}', [TemplateController::class, 'update']);
+        $r->delete('/templates/{uuid}', [TemplateController::class, 'destroy']);
+        $r->post('/templates/{uuid}/versions', [TemplateController::class, 'newVersion']);
+        $r->post('/templates/{uuid}/versions/{id:\d+}/rollback', [TemplateController::class, 'rollback']);
+        $r->post('/projects/{uuid}/save-as-template', [TemplateController::class, 'storeFromProject']);
+
+        $r->get('/brand-kits', [BrandKitController::class, 'apiIndex']);
+        $r->post('/brand-kits', [BrandKitController::class, 'store']);
+        $r->get('/brand-kits/{uuid}', [BrandKitController::class, 'show']);
+        $r->patch('/brand-kits/{uuid}', [BrandKitController::class, 'update']);
+        $r->delete('/brand-kits/{uuid}', [BrandKitController::class, 'destroy']);
+        $r->post('/brand-kits/{uuid}/assets', [BrandKitController::class, 'addAsset']);
+        $r->delete('/brand-kits/{uuid}/assets/{media}', [BrandKitController::class, 'removeAsset']);
+        $r->post('/projects/{uuid}/apply-brand', [BrandKitController::class, 'applyToProject']);
 
         $r->get('/exports', [ExportController::class, 'apiIndex']);
         $r->post('/projects/{uuid}/exports', [ExportController::class, 'store']);
