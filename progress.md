@@ -84,3 +84,21 @@ Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 design edit
 | Export history page with live progress + secure downloads | ✅ | `/exports` |
 | Render smoke test | ✅ | `php tests/smoke/render.php` |
 | Server-side PNG/PDF export for designs | ⬜ | |
+
+## Phase 4 — Templates and branding (built, first pass)
+
+| Feature | Status | Notes |
+|---|---|---|
+| Template marketplace: categories, search, type/price filters, featured/popular/recent sort, pagination | ✅ | `/templates`, `TemplateService::browse` |
+| Free vs premium templates (plan entitlement `templates.premium`) | ✅ | |
+| Favourite templates | ✅ | |
+| Use template → new editable project (designs and videos) | ✅ | |
+| Apply brand kit on use: `{{brand.*}}` placeholders, fonts, accent colours → palette | ✅ | `BrandKitService::apply` |
+| Apply brand kit to an existing project (saved as a revision) | ✅ | API `POST /projects/{uuid}/apply-brand`; editor button ⬜ |
+| Save project as template (workspace template, or marketplace draft for managers) | ✅ | API only; editor menu ⬜ |
+| Template versioning: new version from project, rollback, history | ✅ | API |
+| Admin template management (publish, archive, feature, premium, categorise) | ✅ | API with `templates.manage`; admin UI is Phase 6 ⬜ |
+| Starter templates (car hire, real estate, restaurant, product, event, YouTube, video promos, slides) | ✅ | `database/seeds/TemplateSeeder.php` |
+| Brand kits: multiple per workspace, colours, fonts, logos, contact, website, socials, guidelines, default kit | ✅ | `/brand-kits`, limited by `brand_kits.max` |
+| Template preview thumbnails | ⬜ | cards show a title placeholder |
+| Brand panel inside the editors (one-click colours, fonts, logo) | ⬜ | |
