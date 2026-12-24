@@ -37,7 +37,7 @@ $video = function (int $w, int $h, array $scenes) use ($docs) {
         $d['clips'][] = ['id' => Uuid::shortId('clp_'), 'track_id' => $textTrack, 'kind' => 'text', 'start_ms' => $t + 200, 'duration_ms' => $ms - 300,
             'transform' => ['x' => 0.5, 'y' => 0.42, 'scale' => 1, 'rotation' => 0, 'opacity' => 1],
             'animation' => ['in' => ['type' => 'rise', 'duration_ms' => 500]],
-            'text' => ['content' => $headline . ($sub !== '' ? "\n" . $sub : ''), 'fontFamily' => 'Inter', 'fontSize' => (int) round(min($w, $h) / 11), 'fontWeight' => 800, 'color' => '#ffffff', 'align' => 'center']];
+            'text' => ['content' => $headline . ($sub !== '' ? "\n" . $sub : ''), 'fontFamily' => 'Inter', 'fontSize' => (int) round(min($w, $h) / 16), 'fontWeight' => 800, 'color' => '#ffffff', 'align' => 'center']];
         $t += $ms;
     }
     $d['duration_ms'] = $t;

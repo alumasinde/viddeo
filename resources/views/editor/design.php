@@ -28,7 +28,7 @@
   </header>
   <div class="flex min-h-0 flex-1">
     <nav class="flex w-16 shrink-0 flex-col items-center gap-1 border-r border-ink-200 bg-white py-3 text-[11px] text-ink-600">
-      <?php foreach (['text' => 'Text', 'shapes' => 'Shapes', 'uploads' => 'Uploads', 'background' => 'Bg', 'layers' => 'Layers', 'pages' => 'Pages'] as $k => $l): ?>
+      <?php foreach (['text' => 'Text', 'shapes' => 'Shapes', 'uploads' => 'Uploads', 'background' => 'Bg', 'brand' => 'Brand', 'layers' => 'Layers', 'pages' => 'Pages'] as $k => $l): ?>
         <button class="flex w-14 flex-col items-center rounded-lg py-2 hover:bg-ink-100" data-panel="<?= $k ?>"><span class="text-base">●</span><?= $l ?></button>
       <?php endforeach; ?>
     </nav>

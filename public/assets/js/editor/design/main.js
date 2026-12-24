@@ -183,6 +183,10 @@ const panels = {
       <button class="btn-secondary btn-sm mt-2 w-full" id="bg-from-selection">Set selected image as background</button>
       ${bg.type === 'image' ? '<button class="btn-ghost btn-sm mt-2 w-full" id="bg-clear">Remove background image</button>' : ''}`;
   },
+  brand() {
+    setTimeout(loadBrand, 0);
+    return `<h3 class="mb-3 text-sm font-semibold">Brand kit</h3><div id="ed-brand" class="text-xs text-ink-500">Loading…</div>`;
+  },
   layers() {
     const objs = canvas.getObjects().filter((o) => o.data).slice().reverse();
     const active = canvas.getActiveObjects();
@@ -203,6 +207,28 @@ async function loadUploads() {
   const res = await api('GET', '/api/v1/media?kind=image&per_page=60');
   box.innerHTML = res.data.length ? res.data.map((a) => `<button class="thumb aspect-square border border-ink-200 hover:border-brand-500" data-add-image="${a.uuid}" data-w="${a.width || ''}" data-h="${a.height || ''}" title="${escapeHtml(a.name)}"><img src="${a.thumbnail_url}" class="h-full w-full object-cover" loading="lazy" alt=""></button>`).join('') : '<p class="col-span-2 text-xs text-ink-400">No images yet. Upload one above.</p>';
 }
+let brandKits = null;
+let brandIndex = 0;
+async function loadBrand() {
+  const box = $('#ed-brand');
+  if (!box) return;
+  if (!brandKits) brandKits = (await api('GET', '/api/v1/brand-kits')).data;
+  if (!brandKits.length) { box.innerHTML = 'No brand kits yet. <a class="text-brand-600 underline" href="/brand-kits" target="_blank">Create one</a> to reuse your logo, colours and fonts.'; return; }
+  const k = brandKits[brandIndex] || brandKits[0];
+  const colors = [...(k.colors?.primary || []), ...(k.colors?.secondary || [])];
+  const fonts = [k.fonts?.heading?.family, k.fonts?.body?.family].filter(Boolean);
+  const logos = (k.assets || []).filter((a) => a.uuid);
+  box.innerHTML = `<select class="input mb-3 py-1" id="brand-kit-select">${brandKits.map((b, i) => `<option value="${i}" ${i === brandIndex ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join('')}</select>
+    <p class="mb-1 font-medium text-ink-700">Colours</p><p class="mb-2">Click to colour the selection, or the background if nothing is selected.</p>
+    <div class="mb-4 grid grid-cols-6 gap-2">${colors.map((c) => `<button class="aspect-square rounded-md border border-ink-200" style="background:${escapeHtml(c)}" title="${escapeHtml(c)}" data-brand-color="${escapeHtml(c)}"></button>`).join('') || '<span>None</span>'}</div>
+    <p class="mb-1 font-medium text-ink-700">Fonts</p><div class="mb-4 space-y-2">${fonts.map((f, i) => `<button class="btn-secondary w-full justify-start ${i ? '' : 'text-lg font-bold'}" style="font-family:'${escapeHtml(f)}'" data-brand-font="${escapeHtml(f)}" data-brand-role="${i ? 'body' : 'heading'}">${escapeHtml(f)}</button>`).join('') || '<span>None</span>'}</div>
+    <p class="mb-1 font-medium text-ink-700">Logos</p><div class="mb-4 grid grid-cols-3 gap-2">${logos.map((a) => `<button class="thumb aspect-square border border-ink-200 hover:border-brand-500" data-add-image="${a.uuid}" data-w="${a.width || ''}" data-h="${a.height || ''}"><img src="${mediaUrl(a.uuid, 'thumbnail')}" class="h-full w-full object-contain" alt=""></button>`).join('') || '<span>None</span>'}</div>
+    ${k.business_name ? `<button class="btn-secondary btn-sm mb-2 w-full" data-brand-text="${escapeHtml(k.business_name)}">Add business name</button>` : ''}
+    ${k.website ? `<button class="btn-secondary btn-sm mb-2 w-full" data-brand-text="${escapeHtml(k.website)}">Add website</button>` : ''}
+    ${readOnly ? '' : '<button class="btn-primary btn-sm mt-2 w-full" id="brand-apply-all">Apply kit to whole design</button><p class="mt-1">Swaps accent colours and fonts on every page and fills {{brand.*}} placeholders. Undo with History.</p>'}`;
+  for (const f of fonts) ensureFont(f).catch(() => {});
+}
+
 async function addImage(uuid, w, h) {
   const u = unit() * 0.6;
   const s = w && h ? Math.min(u / w, u / h, 1) : 1;
@@ -228,6 +254,30 @@ $('#left-panel').addEventListener('click', async (e) => {
     await addElement({ type: 'icon', name: t.dataset.addIcon, path: ICONS[t.dataset.addIcon], x: 0, y: 0, width: u * 0.15, height: u * 0.15, fill: 'transparent', stroke: { color: '#111111', width: 2 } });
   } else if (t.dataset.addImage) {
     await addImage(t.dataset.addImage, +t.dataset.w, +t.dataset.h);
+  } else if (t.dataset.brandColor) {
+    const objs = canvas.getActiveObjects();
+    if (!objs.length) return setBackground({ type: 'color', color: t.dataset.brandColor });
+    objs.forEach((o) => { if (o.type === 'line' || (o.fill === 'transparent' && o.stroke)) o.set('stroke', t.dataset.brandColor); else { o.set('fill', t.dataset.brandColor); if (o.data) o.data.fill = t.dataset.brandColor; } });
+    canvas.requestRenderAll(); commit(); refreshUi();
+  } else if (t.dataset.brandFont) {
+    const f = t.dataset.brandFont;
+    await ensureFont(f);
+    const texts = canvas.getActiveObjects().filter((o) => o.type === 'textbox');
+    if (texts.length) { texts.forEach((o) => o.set('fontFamily', f)); canvas.requestRenderAll(); commit(); refreshUi(); }
+    else await addElement({ type: 'text', name: 'Text', x: 0, y: 0, width: u * 0.7, fill: '#111111', text: { content: t.dataset.brandRole === 'heading' ? 'Brand heading' : 'Brand body text', fontSize: Math.round(u * (t.dataset.brandRole === 'heading' ? 0.08 : 0.035)), fontWeight: t.dataset.brandRole === 'heading' ? '700' : '400', fontFamily: f, align: 'center' } });
+  } else if (t.dataset.brandText) {
+    const k = brandKits[brandIndex];
+    const f = k.fonts?.heading || 'Inter';
+    await ensureFont(f);
+    await addElement({ type: 'text', name: 'Text', x: 0, y: 0, width: u * 0.7, fill: k.colors?.primary?.[0] || '#111111', text: { content: t.dataset.brandText, fontSize: Math.round(u * 0.05), fontWeight: '700', fontFamily: f, align: 'center' } });
+  } else if (t.id === 'brand-apply-all') {
+    if (!(await confirmDialog('Apply this brand kit to every page? A version is saved first so you can restore it from History.'))) return;
+    try {
+      await autosave.flush(false, true, 'Before brand kit');
+      await api('POST', `/api/v1/projects/${project.uuid}/apply-brand`, { brand_kit: brandKits[brandIndex].uuid, revision: autosave.revision });
+      autosave.clearRecovery?.();
+      location.reload();
+    } catch (err) { toast(err.message, 'error'); }
   } else if (t.dataset.bgColor) {
     setBackground({ type: 'color', color: t.dataset.bgColor });
   } else if (t.dataset.bgGrad) {
@@ -259,6 +309,7 @@ $('#left-panel').addEventListener('click', async (e) => {
 });
 $('#left-panel').addEventListener('input', (e) => { if (e.target.id === 'bg-color') setBackground({ type: 'color', color: e.target.value }, false); });
 $('#left-panel').addEventListener('change', async (e) => {
+  if (e.target.id === 'brand-kit-select') { brandIndex = +e.target.value; loadBrand(); }
   if (e.target.id === 'bg-color') commit();
   if (e.target.id === 'ed-upload') {
     for (const file of e.target.files) {
