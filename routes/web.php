@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Controllers\AuthController;
+use App\Controllers\DashboardController;
+use App\Controllers\MediaController;
+use App\Controllers\ProjectController;
+use App\Controllers\WorkspaceController;
+use App\Core\Http\Request;
+use App\Core\Http\Response;
+use App\Core\Http\Router;
+
+return function (Router $router): void {
+    $router->get('/', fn (Request $r) => Response::redirect($r->attribute('user') ? '/dashboard' : '/login'));
+    $router->get('/health', fn () => Response::json(['status' => 'ok', 'time' => gmdate('c')]));
+
+    $router->group(['middleware' => ['guest', 'csrf']], function (Router $r) {
+        $r->get('/login', [AuthController::class, 'showLogin'], 'login');
+        $r->post('/login', [AuthController::class, 'login']);
+        $r->get('/register', [AuthController::class, 'showRegister'], 'register');
+        $r->post('/register', [AuthController::class, 'register']);
+    });
+
+    $router->group(['middleware' => ['auth', 'csrf']], function (Router $r) {
+        $r->post('/logout', [AuthController::class, 'logout'], 'logout');
+        $r->get('/dashboard', [DashboardController::class, 'index'], 'dashboard');
+        $r->get('/projects', [ProjectController::class, 'index'], 'projects');
+        $r->get('/projects/{uuid}/edit', [ProjectController::class, 'edit'], 'projects.edit');
+        $r->get('/media', [MediaController::class, 'index'], 'media');
+        $r->get('/media/{uuid}/{variant:file|thumbnail|proxy|waveform}', [MediaController::class, 'file'], 'media.file');
+        $r->post('/workspaces/{uuid}/switch', [WorkspaceController::class, 'switch']);
+    });
+};

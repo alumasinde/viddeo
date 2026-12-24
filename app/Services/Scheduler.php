@@ -18,7 +18,7 @@ final class Scheduler
     public function run(?callable $out = null): void
     {
         $minute = (int) gmdate('i');
-        $recovered = $this->queue->recoverStale((int) config('services.queue.stale_seconds', 300));
+        $recovered = $this->queue->recoverStale((int) config('services.queue.stale_reservation_seconds', 300));
         $out && $out("Recovered {$recovered} stale job(s).");
         if ($minute === 0) {
             $this->queue->push(CleanupJob::class, [], 'cleanup', 0, 500);

@@ -75,7 +75,7 @@ final class StorageCleanupService
         }
         $report['projects_purged'] = count($projects);
 
-        $report['rate_limits_pruned'] = $this->db->query('DELETE FROM rate_limits WHERE expires_at < ?', [now()])->rowCount();
+        $report['rate_limits_pruned'] = $this->db->query('DELETE FROM rate_limits WHERE reset_at < ?', [time()])->rowCount();
         $report['sessions_pruned'] = $this->db->query('DELETE FROM user_sessions WHERE last_activity < ?', [time() - 86400 * 30])->rowCount();
         $this->logger->channel('cleanup')->info('Storage cleanup', $report);
         return $report;

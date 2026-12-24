@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Controllers\AuthController;
+use App\Controllers\MediaController;
+use App\Controllers\NotificationController;
+use App\Controllers\ProjectController;
+use App\Controllers\WorkspaceController;
+use App\Core\Http\Router;
+
+return function (Router $router): void {
+    $router->group(['prefix' => '/api/v1', 'middleware' => ['auth', 'csrf', 'throttle:600,1']], function (Router $r) {
+        $r->get('/me', [AuthController::class, 'me']);
+        $r->post('/tokens', [AuthController::class, 'createToken']);
+
+        $r->get('/workspaces', [WorkspaceController::class, 'index']);
+        $r->post('/workspaces/{uuid}/switch', [WorkspaceController::class, 'switch']);
+        $r->get('/storage', [WorkspaceController::class, 'storage']);
+
+        $r->get('/projects', [ProjectController::class, 'apiIndex']);
+        $r->post('/projects', [ProjectController::class, 'store']);
+        $r->get('/projects/{uuid}', [ProjectController::class, 'show']);
+        $r->patch('/projects/{uuid}', [ProjectController::class, 'update']);
+        $r->put('/projects/{uuid}/document', [ProjectController::class, 'saveDocument']);
+        $r->post('/projects/{uuid}/duplicate', [ProjectController::class, 'duplicate']);
+        $r->post('/projects/{uuid}/favourite', [ProjectController::class, 'favourite']);
+        $r->post('/projects/{uuid}/trash', [ProjectController::class, 'trash']);
+        $r->post('/projects/{uuid}/restore', [ProjectController::class, 'restore']);
+        $r->delete('/projects/{uuid}', [ProjectController::class, 'destroy']);
+        $r->get('/projects/{uuid}/versions', [ProjectController::class, 'versions']);
+        $r->post('/projects/{uuid}/versions/{id:\d+}/restore', [ProjectController::class, 'restoreVersion']);
+
+        $r->get('/media', [MediaController::class, 'apiIndex']);
+        $r->post('/media', [MediaController::class, 'upload']);
+        $r->post('/media/folders', [MediaController::class, 'createFolder']);
+        $r->post('/uploads', [MediaController::class, 'startUpload']);
+        $r->get('/uploads/{uuid}', [MediaController::class, 'uploadStatus']);
+        $r->put('/uploads/{uuid}/chunks/{index:\d+}', [MediaController::class, 'putChunk']);
+        $r->post('/uploads/{uuid}/complete', [MediaController::class, 'completeUpload']);
+        $r->get('/media/{uuid}', [MediaController::class, 'show']);
+        $r->patch('/media/{uuid}', [MediaController::class, 'update']);
+        $r->delete('/media/{uuid}', [MediaController::class, 'destroy']);
+
+        $r->get('/notifications', [NotificationController::class, 'index']);
+        $r->post('/notifications/read', [NotificationController::class, 'markRead']);
+    });
+};
