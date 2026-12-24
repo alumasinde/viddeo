@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\ExportController;
 use App\Controllers\MediaController;
 use App\Controllers\NotificationController;
 use App\Controllers\ProjectController;
@@ -31,6 +32,12 @@ return function (Router $router): void {
         $r->post('/projects/{uuid}/thumbnail', [ProjectController::class, 'uploadThumbnail']);
         $r->get('/projects/{uuid}/versions', [ProjectController::class, 'versions']);
         $r->post('/projects/{uuid}/versions/{id:\d+}/restore', [ProjectController::class, 'restoreVersion']);
+
+        $r->get('/exports', [ExportController::class, 'apiIndex']);
+        $r->post('/projects/{uuid}/exports', [ExportController::class, 'store']);
+        $r->get('/exports/{uuid}', [ExportController::class, 'show']);
+        $r->post('/exports/{uuid}/cancel', [ExportController::class, 'cancel']);
+        $r->post('/exports/{uuid}/retry', [ExportController::class, 'retry']);
 
         $r->get('/media', [MediaController::class, 'apiIndex']);
         $r->post('/media', [MediaController::class, 'upload']);

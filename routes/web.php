@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
+use App\Controllers\ExportController;
 use App\Controllers\MediaController;
 use App\Controllers\ProjectController;
 use App\Controllers\WorkspaceController;
@@ -29,6 +30,8 @@ return function (Router $router): void {
         $r->get('/projects/{uuid}/edit', [ProjectController::class, 'edit'], 'projects.edit');
         $r->get('/projects/{uuid}/thumbnail', [ProjectController::class, 'thumbnail']);
         $r->get('/media', [MediaController::class, 'index'], 'media');
+        $r->get('/exports', [ExportController::class, 'index'], 'exports');
+        $r->get('/exports/{uuid}/download', [ExportController::class, 'download'], 'exports.download');
         $r->get('/media/{uuid}/{variant:file|thumbnail|proxy|waveform}', [MediaController::class, 'file'], 'media.file');
         $r->post('/workspaces/{uuid}/switch', [WorkspaceController::class, 'switch']);
     });

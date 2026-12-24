@@ -162,3 +162,33 @@ document.addEventListener('click', async (e) => {
     }
   } catch (err) { toast(err.message, 'error'); }
 });
+
+// ---- Export history: live progress + actions ----
+const exportList = document.getElementById('export-list');
+if (exportList) {
+  exportList.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-action$="-export"]');
+    if (!btn) return;
+    const uuid = btn.closest('[data-export]').dataset.export;
+    try {
+      await api('POST', `/api/v1/exports/${uuid}/${btn.dataset.action === 'cancel-export' ? 'cancel' : 'retry'}`);
+      location.reload();
+    } catch (err) { toast(err.message, 'error'); }
+  });
+  const poll = async () => {
+    const rows = [...exportList.querySelectorAll('[data-status="queued"],[data-status="processing"]')];
+    if (!rows.length) return;
+    for (const row of rows) {
+      try {
+        const { data } = await api('GET', `/api/v1/exports/${row.dataset.export}`);
+        if (data.status !== row.dataset.status && !['queued', 'processing'].includes(data.status)) { location.reload(); return; }
+        row.dataset.status = data.status;
+        const bar = row.querySelector('[data-progress]');
+        if (bar) bar.style.width = `${data.progress}%`;
+        row.querySelector('[data-status-label]').textContent = data.status === 'processing' ? `${data.progress}%` : data.status;
+      } catch { /* transient */ }
+    }
+    setTimeout(poll, 2000);
+  };
+  setTimeout(poll, 2000);
+}
