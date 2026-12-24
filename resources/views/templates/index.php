@@ -43,7 +43,7 @@ $q = fn (array $over) => '/templates?' . http_build_query(array_filter(array_mer
       <div class="group" data-template="<?= e($t['uuid']) ?>" data-title="<?= e($t['title']) ?>" data-locked="<?= $t['locked'] ? '1' : '0' ?>">
         <div class="relative overflow-hidden rounded-xl bg-ink-100 ring-1 ring-ink-200/70" style="aspect-ratio: <?= (int) $t['width'] ?> / <?= (int) $t['height'] ?>; max-height: 340px">
           <?php if ($t['thumbnail_url']): ?><img src="<?= e($t['thumbnail_url']) ?>" alt="" loading="lazy" class="h-full w-full object-cover">
-          <?php else: ?><div class="grid h-full w-full place-items-center bg-gradient-to-br from-brand-100 to-ink-100 p-4 text-center text-sm font-semibold text-ink-600"><?= e($t['title']) ?></div><?php endif; ?>
+          <?php else: ?><canvas class="absolute inset-0 h-full w-full" data-preview="<?= e($t['type'] === 'video' ? 'video' : 'design') ?>"></canvas><div class="grid h-full w-full place-items-center bg-gradient-to-br from-brand-100 to-ink-100 p-4 text-center text-sm font-semibold text-ink-600"><?= e($t['title']) ?></div><?php endif; ?>
           <div class="absolute left-2 top-2 flex gap-1">
             <?php if ($t['is_premium']): ?><span class="chip bg-amber-400 text-amber-950">Premium</span><?php endif; ?>
             <?php if ($t['type'] === 'video'): ?><span class="chip bg-ink-900/80 text-white">Video<?= $t['duration_ms'] ? ' · ' . round($t['duration_ms'] / 1000) . 's' : '' ?></span><?php endif; ?>
@@ -85,5 +85,6 @@ $q = fn (array $over) => '/templates?' . http_build_query(array_filter(array_mer
   </form>
 </div>
 <?php $this->start('scripts'); ?>
+<script src="<?= asset('vendor/fabric.min.js') ?>"></script>
 <script type="module" src="<?= asset('js/pages/templates.js') ?>"></script>
 <?php $this->stop(); ?>

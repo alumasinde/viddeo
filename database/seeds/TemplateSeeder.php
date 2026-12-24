@@ -79,7 +79,7 @@ $templates = [
         ])],
     ['event-poster', 'event-posters', 'design', 'Live music night poster', 'poster-a3', 3508, 4961, ['event', 'music', 'poster'], true,
         $design(3508, 4961, '#111827', [
-            $circle(1754 - 1400, 600, 2800, '#db2777', 0.85), $text("LIVE\nMUSIC\nNIGHT", 240, 3000, 3000, 460, '#ffffff', 800),
+            $circle(1754 - 1400, 600, 2800, '#db2777', 0.85), $text("LIVE\nMUSIC\nNIGHT", 240, 2400, 3000, 460, '#ffffff', 800),
             $text('Friday 8 PM · Doors 7 PM', 240, 4380, 3000, 140, '#f9a8d4', 600), $text('{{brand.name}}', 240, 4640, 3000, 120, '#ffffff', 700),
         ])],
     ['youtube-thumbnail-bold', 'youtube', 'design', 'Bold YouTube thumbnail', 'youtube-thumbnail', 1280, 720, ['youtube', 'thumbnail'], false,
