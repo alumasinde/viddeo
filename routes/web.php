@@ -27,6 +27,7 @@ return function (Router $router): void {
         $r->get('/dashboard', [DashboardController::class, 'index'], 'dashboard');
         $r->get('/projects', [ProjectController::class, 'index'], 'projects');
         $r->get('/projects/{uuid}/edit', [ProjectController::class, 'edit'], 'projects.edit');
+        $r->get('/projects/{uuid}/thumbnail', [ProjectController::class, 'thumbnail']);
         $r->get('/media', [MediaController::class, 'index'], 'media');
         $r->get('/media/{uuid}/{variant:file|thumbnail|proxy|waveform}', [MediaController::class, 'file'], 'media.file');
         $r->post('/workspaces/{uuid}/switch', [WorkspaceController::class, 'switch']);

@@ -28,6 +28,7 @@ return function (Router $router): void {
         $r->post('/projects/{uuid}/trash', [ProjectController::class, 'trash']);
         $r->post('/projects/{uuid}/restore', [ProjectController::class, 'restore']);
         $r->delete('/projects/{uuid}', [ProjectController::class, 'destroy']);
+        $r->post('/projects/{uuid}/thumbnail', [ProjectController::class, 'uploadThumbnail']);
         $r->get('/projects/{uuid}/versions', [ProjectController::class, 'versions']);
         $r->post('/projects/{uuid}/versions/{id:\d+}/restore', [ProjectController::class, 'restoreVersion']);
 

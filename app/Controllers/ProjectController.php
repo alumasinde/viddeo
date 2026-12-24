@@ -140,6 +140,42 @@ final class ProjectController extends Controller
         return $this->json(['data' => $this->projects->restoreVersion($project, $user, (int) $request->route('id'))]);
     }
 
+    /** Accepts a client-rendered PNG/JPEG/WebP preview (max 2 MB) for project cards. */
+    public function uploadThumbnail(Request $request): Response
+    {
+        $user = $this->user($request);
+        $project = $this->projects->findForUser((string) $request->route('uuid'), $user, 'editor');
+        $data = $request->body();
+        if ($data === '' || strlen($data) > 2 * 1024 * 1024) {
+            throw \App\Core\Exceptions\ValidationException::withMessage('thumbnail', 'Thumbnail must be a non-empty image under 2 MB.');
+        }
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($data);
+        $ext = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp'][$mime] ?? null;
+        $info = @getimagesizefromstring($data);
+        if ($ext === null || $info === false || $info[0] > 2000 || $info[1] > 2000) {
+            throw \App\Core\Exceptions\ValidationException::withMessage('thumbnail', 'Thumbnail must be a PNG, JPEG or WebP image up to 2000px.');
+        }
+        $path = 'projects/' . $project['uuid'] . '/thumbnail.' . $ext;
+        $disk = app(\App\Core\Storage\StorageManager::class)->disk('previews');
+        if ($project['thumbnail_path'] && $project['thumbnail_path'] !== $path) {
+            $disk->delete($project['thumbnail_path']);
+        }
+        $disk->put($path, $data);
+        $this->projects->setThumbnail((int) $project['id'], $path);
+        return Response::noContent();
+    }
+
+    public function thumbnail(Request $request): Response
+    {
+        $project = $this->projects->findForUser((string) $request->route('uuid'), $this->user($request));
+        $disk = app(\App\Core\Storage\StorageManager::class)->disk('previews');
+        if (!$project['thumbnail_path'] || !$disk->exists($project['thumbnail_path'])) {
+            throw new \App\Core\Exceptions\NotFoundException();
+        }
+        $ext = pathinfo($project['thumbnail_path'], PATHINFO_EXTENSION);
+        return new \App\Core\Http\FileResponse($disk->localPath($project['thumbnail_path']), ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'][$ext] ?? 'image/png', null, $request, false);
+    }
+
     public function present(array $p): array
     {
         return [
