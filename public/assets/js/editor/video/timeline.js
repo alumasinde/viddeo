@@ -34,9 +34,9 @@ export class Timeline {
       <div class="flex items-center gap-1 border-b border-white/5 px-2 text-xs" style="height:${LANE_H}px" data-head="${t.id}">
         <span class="w-4 text-ink-500">${{ video: '▣', overlay: '◱', image: '▨', text: 'T', audio: '♪' }[t.kind] || '•'}</span>
         <span class="min-w-0 flex-1 truncate" data-act="rename" title="Double-click to rename">${escapeHtml(t.name)}</span>
-        ${t.kind !== 'text' ? `<button class="ve-btn !px-1 ${t.muted ? 'text-red-400' : ''}" data-act="mute" title="Mute">${t.muted ? '🔇' : '🔊'}</button>` : ''}
-        ${t.kind !== 'audio' ? `<button class="ve-btn !px-1 ${t.hidden ? 'text-ink-500' : ''}" data-act="hide" title="Show/hide">${t.hidden ? '◌' : '◉'}</button>` : ''}
-        <button class="ve-btn !px-1 ${t.locked ? 'text-amber-400' : ''}" data-act="lock" title="Lock">${t.locked ? '🔒' : '🔓'}</button>
+        ${t.kind !== 'text' ? `<button class="ve-btn !px-1 ${t.muted ? 'text-red-400 line-through' : ''}" data-act="mute" title="Mute">M</button>` : ''}
+        ${t.kind !== 'audio' ? `<button class="ve-btn !px-1 ${t.hidden ? 'text-ink-500' : ''}" data-act="hide" title="Show/hide">${t.hidden ? '◌' : '●'}</button>` : ''}
+        <button class="ve-btn !px-1 ${t.locked ? 'text-amber-400' : 'text-ink-500'}" data-act="lock" title="Lock">${t.locked ? 'Locked' : 'L'}</button>
         <div class="flex flex-col leading-none"><button class="text-[9px] text-ink-500 hover:text-white" data-act="up" ${i === 0 ? 'disabled' : ''}>▲</button><button class="text-[9px] text-ink-500 hover:text-white" data-act="down" ${i === doc.tracks.length - 1 ? 'disabled' : ''}>▼</button></div>
         <button class="ve-btn !px-1 text-ink-500" data-act="remove" title="Delete track">✕</button>
       </div>`).join('');
@@ -51,7 +51,7 @@ export class Timeline {
     const sel = this.ed.selected.has(c.id);
     const w = Math.max(4, this.x(c.duration_ms));
     const thumb = (c.kind === 'video' || c.kind === 'image') && a?.thumbnail_url ? `background-image:url('${a.thumbnail_url}');background-size:auto 100%;background-repeat:repeat-x;` : '';
-    const label = c.kind === 'text' ? (c.text?.subtitle ? '💬 ' : 'T ') + c.text?.content : c.name;
+    const label = c.kind === 'text' ? (c.text?.subtitle ? 'CC ' : 'T ') + c.text?.content : c.name;
     const badges = [c.speed !== 1 ? `${c.speed}×` : '', c.transition_in && c.transition_in.type !== 'none' ? '◀' : '', c.keyframes && Object.keys(c.keyframes).length ? '◆' : '', c.chroma?.enabled ? 'CK' : ''].filter(Boolean).join(' ');
     return `<div class="clip ${COLORS[c.kind] || COLORS.color} ${sel ? 'selected' : ''} ${track.locked ? 'opacity-60' : ''}" data-clip="${c.id}" style="left:${this.x(c.start_ms)}px;width:${w}px;${thumb}">
       ${c.kind === 'audio' || (c.kind === 'video' && a?.waveform_url) ? `<canvas data-wave="${c.id}" class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 w-full opacity-80" width="${Math.min(4000, Math.round(w))}" height="22"></canvas>` : ''}

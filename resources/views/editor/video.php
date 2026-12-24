@@ -66,7 +66,7 @@
       <label class="ml-3 flex items-center gap-1 text-ink-400">Zoom <input type="range" id="tl-zoom" min="10" max="400" value="80" class="w-28"></label>
     </div>
     <div id="timeline" class="relative flex min-h-0 flex-1 overflow-hidden">
-      <div id="track-heads" class="w-40 shrink-0 overflow-hidden border-r border-white/10"></div>
+      <div id="track-heads" class="w-48 shrink-0 overflow-hidden border-r border-white/10"></div>
       <div id="tl-scroll" class="relative min-w-0 flex-1 overflow-auto">
         <div id="tl-inner" class="relative">
           <div id="ruler" class="sticky top-0 z-20 h-6 border-b border-white/10 bg-ink-900"></div>
