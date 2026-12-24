@@ -2,7 +2,7 @@
 
 Legend: ✅ built & tested · 🟡 partially built / integration point only · ⬜ not built yet
 
-Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 next. Editor views `resources/views/editor/{design,video}.php` not yet created.
+Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 design editor built (Fabric.js); Phase 3 video editor next (`resources/views/editor/video.php` not yet created).
 
 ## Phase 0 — Architecture & foundations
 | Item | Status | Notes |
@@ -36,3 +36,27 @@ Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 next. Edito
 ## Phase 4 — Templates & branding  ⬜
 ## Phase 5 — AI assistant  ⬜
 ## Phase 6 — SaaS (subscriptions, payments, teams, collaboration, admin)  ⬜
+
+
+## Phase 2 — Graphic design editor (built)
+
+| Feature | Status | Notes |
+|---|---|---|
+| Fabric.js canvas, zoom (Ctrl+wheel, fit), canvas resize with presets | ✅ | `public/assets/js/editor/design/main.js` |
+| Text (heading/sub/body, 20 Google fonts, weight, italic, underline, align, spacing, uppercase, highlight) | ✅ | |
+| Shapes (rect, circle, triangle, star, heart, arrow, hexagon, polygon, line) + icons | ✅ | |
+| Images from uploads, drag-upload in editor, crop, masks, filters (brightness, contrast, saturation, exposure, hue, blur, sharpen, grayscale, sepia, invert) | ✅ | |
+| Backgrounds: colour, gradient, image | ✅ | |
+| Fill gradients, opacity, borders (dashed), shadows, corner radius, rotation, flip | ✅ | |
+| Layers panel (select, reorder, hide, lock) | ✅ | |
+| Alignment guides + snapping to page and other elements; align-to-page | ✅ | |
+| Group/ungroup, duplicate, copy/cut/paste, delete, nudge, select all | ✅ | keyboard shortcuts |
+| Undo/redo (snapshot history, 100 steps) | ✅ | `history.js` |
+| Multiple pages: add, duplicate, delete, drag-reorder, thumbnails | ✅ | |
+| Debounced autosave, optimistic revision conflict detection, local recovery of interrupted sessions | ✅ | `autosave.js` |
+| Version history + restore | ✅ | |
+| PNG / JPG / WebP download (0.5×–2×, current or all pages) | ✅ | client-side render |
+| Project thumbnails for dashboard | ✅ | `POST /api/v1/projects/{uuid}/thumbnail` |
+| PDF / SVG export, server-side render queue | ⬜ | Phase 3 render pipeline |
+| Text effects presets (outline, neon, curve) | ⬜ | |
+| Background removal | ⬜ | integration point only (feature flag) |
