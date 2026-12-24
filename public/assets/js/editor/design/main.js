@@ -740,6 +740,7 @@ function refreshUi() {
     history.reset(snapshot());
   }
   zoomToFit();
+  requestAnimationFrame(() => { zoomToFit(); canvas.renderAll(); });
   showPanel('text');
   updateThumb();
   if (readOnly) { $$('[data-cmd="save"],[data-cmd="resize"],[data-cmd="undo"],[data-cmd="redo"]').forEach((b) => b.remove()); $('#save-status').textContent = 'View only'; }

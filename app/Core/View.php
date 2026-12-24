@@ -40,7 +40,7 @@ final class View
         while ($view->layout !== null) {
             $layout = $view->layout;
             $view->layout = null;
-            $view->sections['content'] ??= $content;
+            $view->sections['content'] = $content;
             $content = $view->renderFile($layout, array_merge($data, $view->layoutData));
         }
         return $content;
