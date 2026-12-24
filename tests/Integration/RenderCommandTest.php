@@ -23,7 +23,7 @@ final class RenderCommandTest extends TestCase
         $work = sys_get_temp_dir() . '/viddeo-test-' . bin2hex(random_bytes(4));
         mkdir($work);
         try {
-            [$args, $duration] = app(RenderVideoJob::class)->buildCommand($doc, ['height' => 720, 'fps' => 30, 'quality' => 'draft'], 0, true, 'mp4', $work);
+            [$args, $duration] = app(RenderVideoJob::class)->buildCommand($doc, ['resolution' => 720, 'fps' => 30, 'quality' => 'draft'], 0, true, 'mp4', $work);
             $this->assertIsList($args);
             $this->assertEqualsWithDelta(2.0, $duration, 0.01);
             $this->assertContains('-filter_complex', $args);
