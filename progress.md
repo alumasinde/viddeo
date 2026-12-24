@@ -2,7 +2,7 @@
 
 Legend: ✅ built & tested · 🟡 partially built / integration point only · ⬜ not built yet
 
-Last updated: Phase 1 in progress.
+Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 next. Editor views `resources/views/editor/{design,video}.php` not yet created.
 
 ## Phase 0 — Architecture & foundations
 | Item | Status | Notes |
@@ -19,17 +19,17 @@ Last updated: Phase 1 in progress.
 ## Phase 1 — Core foundation
 | Feature | Status |
 |---|---|
-| Registration / login / logout (Argon2id, session regeneration, lockout, rate limits) | ⬜ |
-| Personal workspace + free subscription on signup | ⬜ |
-| Dashboard (recent projects, designs, videos, assets, favourites, storage, plan, notifications, Create New) | ⬜ |
-| Projects: create from presets, rename, duplicate, favourite, trash/restore, delete | ⬜ |
-| Chunked + resumable media uploads with MIME verification | ⬜ |
-| Media processing worker (ffprobe metadata, thumbnails, proxies, waveforms) | ⬜ |
-| Storage quota + usage | ⬜ |
-| Secure media streaming with Range support | ⬜ |
-| Notifications | ⬜ |
-| Audit logging | ⬜ |
-| Automated tests | ⬜ |
+| Registration / login / logout (Argon2id, session regeneration, lockout, rate limits) | ✅ |
+| Personal workspace + free subscription on signup | ✅ |
+| Dashboard (recent projects, designs, videos, assets, favourites, storage, plan, notifications, Create New) | ✅ |
+| Projects: create from presets, rename, duplicate, favourite, trash/restore, delete | ✅ |
+| Chunked + resumable media uploads with MIME verification | ✅ |
+| Media processing worker (ffprobe metadata, thumbnails, proxies, waveforms) | ✅ |
+| Storage quota + usage | ✅ |
+| Secure media streaming with Range support | ✅ |
+| Notifications | ✅ |
+| Audit logging | ✅ |
+| Automated tests | 🟡 | HTTP smoke test `tests/smoke/phase1.sh`; PHPUnit pending |
 
 ## Phase 2 — Graphic design editor  ⬜
 ## Phase 3 — Video editor  ⬜
