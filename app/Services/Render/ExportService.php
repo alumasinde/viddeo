@@ -57,8 +57,8 @@ final class ExportService
         $this->entitlements->requireWithin($wsId, 'exports.monthly', $used, 1, 'You have reached your monthly export limit.');
 
         $doc = $this->projects->openDocument($project, $user);
-        $duration = (int) ($doc['timeline']['duration_ms'] ?? 0);
-        if ($duration <= 0 || ($doc['timeline']['clips'] ?? []) === []) {
+        $duration = (int) ($doc['duration_ms'] ?? 0);
+        if ($duration <= 0 || ($doc['clips'] ?? []) === []) {
             throw ValidationException::withMessage('document', 'Add at least one clip to the timeline before exporting.');
         }
         $maxSeconds = (int) $this->entitlements->value($wsId, 'video.max_duration_seconds', 0);

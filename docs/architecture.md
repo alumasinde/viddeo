@@ -46,7 +46,7 @@ There is one format for both editors. `type` is `design` or `video`.
 ```jsonc
 {
   "schema": "viddeo.document", "version": 1, "type": "design",
-  "canvas": { "width": 1080, "height": 1080, "background": "#ffffff", "fps": 30 },
+  "canvas": { "width": 1080, "height": 1080, "background": "#ffffff", "fps": 30 /* video only */ },
   "fonts": ["Inter"],
   "pages": [{
     "id": "pg_x", "name": "Page 1",
@@ -64,21 +64,20 @@ There is one format for both editors. `type` is `design` or `video`.
       "children": [ /* group */ ]
     }]
   }],
-  // video only:
-  "timeline": {
-    "duration_ms": 15000,
-    "tracks": [{ "id": "tr_x", "kind": "video|audio|image|text|overlay", "name": "Video 1", "muted": false, "locked": false, "hidden": false, "volume": 1 }],
-    "clips": [{
-      "id": "cl_x", "track_id": "tr_x", "kind": "video|audio|image|text|shape|color", "asset": "<uuid>",
-      "start_ms": 0, "duration_ms": 3000, "in_ms": 0, "speed": 1, "volume": 1, "fade_in_ms": 0, "fade_out_ms": 0,
-      "transform": { "x": 0.5, "y": 0.5, "scale": 1, "rotation": 0, "opacity": 1 },
-      "crop": { "left": 0, "top": 0, "right": 0, "bottom": 0 }, "filters": {...},
-      "chroma": { "enabled": false, "color": "#00ff00", "similarity": 0.3, "blend": 0.1 },
-      "transition_in": { "type": "fade", "duration_ms": 500 }, "keyframes": { "opacity": [{ "t": 0, "v": 0, "ease": "linear" }] },
-      "text": { "content": "...", ... }
-    }],
-    "subtitles": [{ "id": "sb_x", "start_ms": 0, "end_ms": 2000, "text": "..." }]
-  }
+  // video only (top-level, no "pages"):
+  "duration_ms": 15000,
+  "tracks": [{ "id": "trk_x", "kind": "video|audio|image|text|overlay", "name": "Video 1", "muted": false, "locked": false, "hidden": false, "volume": 1 }],
+  "clips": [{
+    "id": "cl_x", "track_id": "trk_x", "kind": "video|audio|image|text|shape|color", "asset": "<uuid>",
+    "start_ms": 0, "duration_ms": 3000, "in_ms": 0, "speed": 1, "volume": 1, "muted": false, "fade_in_ms": 0, "fade_out_ms": 0,
+    "transform": { "x": 0.5, "y": 0.5, "scale": 1, "rotation": 0, "opacity": 1, "fit": "contain" },
+    "crop": { "left": 0, "top": 0, "right": 0, "bottom": 0 }, "filters": { "brightness": 0, "contrast": 1, "saturation": 1, "temperature": 0, ... },
+    "chroma": { "enabled": false, "color": "#00ff00", "similarity": 0.3, "blend": 0.1 },
+    "transition_in": { "type": "fade", "duration_ms": 500 }, "transition_out": { ... },
+    "keyframes": { "opacity": [{ "t": 0, "v": 0, "ease": "linear" }] },
+    "text": { "content": "...", "fontSize": 64, "color": "#fff", "strokeWidth": 0, "subtitle": false }  // text clips; subtitles are text clips with subtitle=true
+  }],
+  "export": { "format": "mp4", "height": 1080 }
 }
 ```
 
@@ -106,7 +105,7 @@ There is one format for both editors. `type` is `design` or `video`.
 
 1. The client calls `POST /api/v1/projects/{uuid}/exports` with format, resolution and fps.
 2. The server checks entitlements (monthly exports, max height, formats, watermark). It freezes a copy of the current document into `rendering_jobs` and queues a render job on the `render` queue, with priority based on the plan.
-3. The render worker:
+3. The render worker (`app/Jobs/RenderVideoJob.php`) composites tracks bottom-up (the first track in the list is the top layer):
    1. resolves each asset UUID to a local file, copying S3 objects into `temporary/`;
    2. renders text and shape layers to PNGs;
    3. builds an FFmpeg `filter_complex` graph from the validated document (trim, setpts speed, scale/crop/position overlays, xfade transitions, colour filters, chromakey, amix with volume and fades);

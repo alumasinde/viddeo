@@ -122,7 +122,7 @@ final class RenderVideoJob implements Job, FailableJob
         $scale = min($cw, $ch) > 0 ? $target / min($cw, $ch) : 1;
         $W = max(2, (int) (round($cw * $scale / 2) * 2));
         $H = max(2, (int) (round($ch * $scale / 2) * 2));
-        $tl = $doc['timeline'];
+        $tl = $doc;
         $D = max(0.1, $tl['duration_ms'] / 1000);
         $tracks = [];
         foreach ($tl['tracks'] as $i => $t) {
@@ -138,6 +138,11 @@ final class RenderVideoJob implements Job, FailableJob
         $filters[] = "color=c={$bg}:s={$W}x{$H}:r={$fps}:d={$f($D)},format=yuva420p[base0]";
         $last = 'base0';
         $n = 0;
+        $inputCount = 0;
+        $addInput = function (array $args) use (&$inputs, &$inputCount): int {
+            array_push($inputs, ...$args);
+            return $inputCount++;
+        };
 
         // Tracks listed first are drawn on top, so composite in reverse order.
         $clips = $tl['clips'];
@@ -156,12 +161,12 @@ final class RenderVideoJob implements Job, FailableJob
             $speed = (float) ($c['speed'] ?? 1);
             $kind = $c['kind'];
             $asset = isset($c['asset']) ? ($assets[$c['asset']] ?? null) : null;
+            $videoInput = null;
 
             // ---- audio ----
             $trackAudible = !($track['muted'] ?? false);
             if ($trackAudible && (($kind === 'audio' && $asset) || ($kind === 'video' && $asset && $asset['has_audio']))) {
-                $idx = count($inputs);
-                array_push($inputs, '-ss', $f($c['in_ms'] / 1000), '-t', $f($dur * $speed), '-i', $asset['path']);
+                $idx = $videoInput = $addInput(['-ss', $f($c['in_ms'] / 1000), '-t', $f($dur * $speed), '-i', $asset['path']]);
                 $chain = "[{$idx}:a]asetpts=PTS-STARTPTS" . $this->atempo($speed);
                 $vol = (float) ($c['volume'] ?? 1) * (float) ($track['volume'] ?? 1);
                 $chain .= ",volume={$f($vol)}";
@@ -194,12 +199,11 @@ final class RenderVideoJob implements Job, FailableJob
                     $n++;
                     continue;
                 }
-                $idx = count($inputs);
                 if ($kind === 'image' || $asset['kind'] === 'image') {
-                    array_push($inputs, '-loop', '1', '-framerate', (string) $fps, '-t', $f($dur), '-i', $asset['path']);
+                    $idx = $addInput(['-loop', '1', '-framerate', (string) $fps, '-t', $f($dur), '-i', $asset['path']]);
                     $chain = "[{$idx}:v]setpts=PTS-STARTPTS";
                 } else {
-                    array_push($inputs, '-ss', $f($c['in_ms'] / 1000), '-t', $f($dur * $speed), '-i', $asset['path']);
+                    $idx = $videoInput ?? $addInput(['-ss', $f($c['in_ms'] / 1000), '-t', $f($dur * $speed), '-i', $asset['path']]);
                     $chain = "[{$idx}:v]setpts=(PTS-STARTPTS)/{$f($speed)}";
                 }
                 $chain .= ",fps={$fps}";
@@ -209,7 +213,7 @@ final class RenderVideoJob implements Job, FailableJob
                 }
                 // Fit clip to the frame width scaled by transform.scale (cover-fit for full-frame base clips).
                 $chain .= ",scale=w='if(gte(iw/ih,{$W}/{$H}),{$boxW},-2)':h='if(gte(iw/ih,{$W}/{$H}),-2," . (int) max(2, round($H * (float) $tr['scale'] / 2) * 2) . ")'";
-            } elseif ($kind === 'color') {
+            } elseif ($kind === 'color' || $kind === 'shape') {
                 $chain = 'color=c=' . $this->ffColor($c['color'] ?? '#000000') . ":s={$boxW}x" . (int) max(2, round($H * (float) $tr['scale'] / 2) * 2) . ":r={$fps}:d={$f($dur)}";
             } elseif ($kind === 'text') {
                 $txt = $c['text'] ?? [];
@@ -246,6 +250,10 @@ final class RenderVideoJob implements Job, FailableJob
             }
             $chain .= ",setpts=PTS+{$f($start)}/TB[v{$n}]";
             $filters[] = $chain;
+            if ($kind === 'text' && !empty($c['text']['subtitle'])) {
+                $tr['x'] = 0.5;
+                $tr['y'] = 0.88;
+            }
             $x = $kind === 'text' ? "({$f((float) $tr['x'])}-0.5)*{$W}" : "{$f((float) $tr['x'])}*{$W}-overlay_w/2";
             $y = $kind === 'text' ? "({$f((float) $tr['y'])}-0.5)*{$H}" : "{$f((float) $tr['y'])}*{$H}-overlay_h/2";
             $filters[] = "[{$last}][v{$n}]overlay=x='{$x}':y='{$y}':eof_action=pass:enable='between(t,{$f($start)},{$f($start + $dur)})'[base" . ($n + 1) . ']';
@@ -281,7 +289,7 @@ final class RenderVideoJob implements Job, FailableJob
         } else {
             array_push($args, '-c:v', 'libx264', '-preset', $q === 'high' ? 'slow' : ($q === 'draft' ? 'ultrafast' : 'veryfast'), '-crf', $q === 'high' ? '18' : ($q === 'draft' ? '28' : '22'), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '160k');
         }
-        return [$args, $D, ['width' => $W, 'height' => $H, 'fps' => $fps, 'inputs' => count(array_filter($inputs, fn ($a) => $a === '-i')), 'audio_streams' => count($audio)]];
+        return [$args, $D, ['width' => $W, 'height' => $H, 'fps' => $fps, 'inputs' => $inputCount, 'audio_streams' => count($audio)]];
     }
 
     private function resolveAssets(array $clips, int $workspaceId): array
@@ -358,6 +366,13 @@ final class RenderVideoJob implements Job, FailableJob
         }
         if (!empty($f['sepia'])) {
             $out .= ',colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131';
+        }
+        if (!empty($f['invert'])) {
+            $out .= ',negate';
+        }
+        if (!empty($f['temperature'])) {
+            $t = round((float) $f['temperature'] * 0.3, 3);
+            $out .= ",colorbalance=rm={$t}:bm=" . -$t;
         }
         if (!empty($f['vignette'])) {
             $out .= ',vignette=a=' . round(M_PI / 4 * (float) $f['vignette'], 3);

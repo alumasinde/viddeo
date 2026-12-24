@@ -59,6 +59,11 @@ $app->singleton(Session::class, fn (App $a) => new Session(
 ));
 $app->singleton(ErrorHandler::class, fn (App $a) => new ErrorHandler($a));
 
+if (PHP_SAPI === 'cli') {
+    // Console commands and workers have no HTTP request; services that record request context get a neutral one.
+    $app->instance(\App\Core\Http\Request::class, new \App\Core\Http\Request('CLI', '/', server: ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_USER_AGENT' => 'viddeo-cli']));
+}
+
 require VIDDEO_BASE_PATH . '/bootstrap/services.php';
 
 return $app;
