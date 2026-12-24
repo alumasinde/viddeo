@@ -86,3 +86,11 @@ tests/            PHPUnit + HTTP smoke tests
 composer test                  # PHPUnit (uses DB from .env.testing)
 ./tests/smoke/phase1.sh        # HTTP smoke test against a running server
 ```
+
+### Automated tests
+
+```bash
+DB_DATABASE=viddeo_test php bin/console migrate --seed   # once
+vendor/bin/phpunit                                       # unit + integration (uses viddeo_test)
+php tests/smoke/render.php mp4                           # real FFmpeg render end to end
+```
