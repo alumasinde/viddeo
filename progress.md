@@ -60,3 +60,27 @@ Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 design edit
 | PDF / SVG export, server-side render queue | ⬜ | Phase 3 render pipeline |
 | Text effects presets (outline, neon, curve) | ⬜ | |
 | Background removal | ⬜ | integration point only (feature flag) |
+
+## Phase 3 — Video editor and rendering (built, first pass)
+
+| Feature | Status | Notes |
+|---|---|---|
+| Professional layout: tools left, preview centre, properties right, multi-track timeline bottom, top toolbar | ✅ | `resources/views/editor/video.php` |
+| Video, overlay, image, text and audio tracks; add/rename/reorder/mute/hide/lock/delete | ✅ | `public/assets/js/editor/video/timeline.js` |
+| Drag media from library to timeline; move clips between tracks; snapping | ✅ | |
+| Trim (handles + Q/W), split (S), merge, duplicate, delete, ripple delete | ✅ | |
+| Speed 0.25×–4× (audio pitch kept with atempo on render) | ✅ | |
+| Playback, frame stepping, scrubbing, timeline zoom | ✅ | canvas compositor `preview.js` |
+| Transform (position, scale, rotation, opacity), crop, picture-in-picture | ✅ | |
+| Keyframes (x, y, scale, rotation, opacity) with easing | ✅ | preview only; renderer uses base values (⬜) |
+| Transitions and text animations | ✅ | preview: fade/slide/wipe/zoom; renderer: fades only (⬜ slide/wipe) |
+| Colour correction, filter presets, chroma key | ✅ | |
+| Volume, mute, audio fades, waveforms (Web Audio gain) | ✅ | |
+| Voiceover recording (MediaRecorder → upload → audio clip) | ✅ | |
+| Captions: add/edit, SRT import/export, burn-in on render | ✅ | |
+| Auto-captions, background removal | ⬜ | integration points; need AI provider (Phase 5) |
+| Export dialog: MP4/WebM, 480p–4K, fps, quality; plan limits enforced | ✅ | `ExportService` |
+| Background FFmpeg render worker with progress, cancel, retry, logs, notifications | ✅ | `RenderVideoJob`, queue `render` |
+| Export history page with live progress + secure downloads | ✅ | `/exports` |
+| Render smoke test | ✅ | `php tests/smoke/render.php` |
+| Server-side PNG/PDF export for designs | ⬜ | |
