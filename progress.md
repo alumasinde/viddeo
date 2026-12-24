@@ -72,8 +72,8 @@ Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 design edit
 | Speed 0.25×–4× (audio pitch kept with atempo on render) | ✅ | |
 | Playback, frame stepping, scrubbing, timeline zoom | ✅ | canvas compositor `preview.js` |
 | Transform (position, scale, rotation, opacity), crop, picture-in-picture | ✅ | |
-| Keyframes (x, y, scale, rotation, opacity) with easing | ✅ | preview only; renderer uses base values (⬜) |
-| Transitions and text animations | ✅ | preview: fade/slide/wipe/zoom; renderer: fades only (⬜ slide/wipe) |
+| Keyframes (x, y, scale, rotation, opacity) with easing | ✅ | renderer: x/y keyframes (linear); scale/rotation/opacity keyframes ⬜ |
+| Transitions and text animations | ✅ | renderer: fades + slides; wipe/zoom render as fade ⬜ |
 | Colour correction, filter presets, chroma key | ✅ | |
 | Volume, mute, audio fades, waveforms (Web Audio gain) | ✅ | |
 | Voiceover recording (MediaRecorder → upload → audio clip) | ✅ | |

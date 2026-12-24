@@ -240,8 +240,10 @@ final class RenderVideoJob implements Job, FailableJob
             if ((float) $tr['opacity'] < 1) {
                 $chain .= ',colorchannelmixer=aa=' . $f((float) $tr['opacity']);
             }
-            $fadeIn = max((int) ($c['fade_in_ms'] ?? 0), (int) ($c['transition_in']['duration_ms'] ?? 0)) / 1000;
-            $fadeOut = max((int) ($c['fade_out_ms'] ?? 0), (int) ($c['transition_out']['duration_ms'] ?? 0)) / 1000;
+            $isSlide = fn ($sp) => $sp && preg_match('/^slide/', (string) $sp['type']);
+            $fadeSpec = fn ($sp) => $sp && $sp['type'] !== 'none' && !$isSlide($sp) ? (int) $sp['duration_ms'] : 0;
+            $fadeIn = max((int) ($c['fade_in_ms'] ?? 0), $fadeSpec($c['transition_in'] ?? $c['animation']['in'] ?? null)) / 1000;
+            $fadeOut = max((int) ($c['fade_out_ms'] ?? 0), $fadeSpec($c['transition_out'] ?? $c['animation']['out'] ?? null)) / 1000;
             if ($fadeIn > 0) {
                 $chain .= ',fade=t=in:st=0:d=' . $f(min($fadeIn, $dur)) . ':alpha=1';
             }
@@ -254,8 +256,11 @@ final class RenderVideoJob implements Job, FailableJob
                 $tr['x'] = 0.5;
                 $tr['y'] = 0.88;
             }
-            $x = $kind === 'text' ? "({$f((float) $tr['x'])}-0.5)*{$W}" : "{$f((float) $tr['x'])}*{$W}-overlay_w/2";
-            $y = $kind === 'text' ? "({$f((float) $tr['y'])}-0.5)*{$H}" : "{$f((float) $tr['y'])}*{$H}-overlay_h/2";
+            $px = $this->kfExpr($c, 'x', (float) $tr['x'], $start);
+            $py = $this->kfExpr($c, 'y', (float) $tr['y'], $start);
+            [$dx, $dy] = $this->slideOffset($c, $start, $dur, $W, $H);
+            $x = $kind === 'text' ? "(({$px})-0.5)*{$W}{$dx}" : "({$px})*{$W}-overlay_w/2{$dx}";
+            $y = $kind === 'text' ? "(({$py})-0.5)*{$H}{$dy}" : "({$py})*{$H}-overlay_h/2{$dy}";
             $filters[] = "[{$last}][v{$n}]overlay=x='{$x}':y='{$y}':eof_action=pass:enable='between(t,{$f($start)},{$f($start + $dur)})'[base" . ($n + 1) . ']';
             $last = 'base' . ($n + 1);
             $n++;
@@ -290,6 +295,47 @@ final class RenderVideoJob implements Job, FailableJob
             array_push($args, '-c:v', 'libx264', '-preset', $q === 'high' ? 'slow' : ($q === 'draft' ? 'ultrafast' : 'veryfast'), '-crf', $q === 'high' ? '18' : ($q === 'draft' ? '28' : '22'), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '160k');
         }
         return [$args, $D, ['width' => $W, 'height' => $H, 'fps' => $fps, 'inputs' => $inputCount, 'audio_streams' => count($audio)]];
+    }
+
+    /** Piecewise-linear FFmpeg expression in global time t for a keyframed property. */
+    private function kfExpr(array $c, string $prop, float $base, float $start): string
+    {
+        $kf = $c['keyframes'][$prop] ?? [];
+        if ($kf === []) {
+            return (string) round($base, 5);
+        }
+        $pts = array_map(fn ($k) => [$start + $k['t'] / 1000, (float) $k['v']], $kf);
+        $expr = (string) round(end($pts)[1], 5);
+        for ($i = count($pts) - 2; $i >= 0; $i--) {
+            [$t0, $v0] = $pts[$i];
+            [$t1, $v1] = $pts[$i + 1];
+            $span = max(0.001, $t1 - $t0);
+            $expr = "if(lt(t,{$t1}),{$v0}+(" . ($v1 - $v0) . ")*(t-{$t0})/{$span},{$expr})";
+        }
+        return "if(lt(t,{$pts[0][0]}),{$pts[0][1]},{$expr})";
+    }
+
+    /** Overlay offsets for slide transitions/animations ('' when none). */
+    private function slideOffset(array $c, float $start, float $dur, int $W, int $H): array
+    {
+        $dirs = ['slideleft' => [1, 0], 'slide-left' => [1, 0], 'slideright' => [-1, 0], 'slide-right' => [-1, 0], 'slideup' => [0, 1], 'slide-up' => [0, 1], 'slidedown' => [0, -1], 'slide-down' => [0, -1]];
+        $dx = '';
+        $dy = '';
+        foreach ([['in', $c['transition_in'] ?? $c['animation']['in'] ?? null], ['out', $c['transition_out'] ?? $c['animation']['out'] ?? null]] as [$side, $spec]) {
+            if (!$spec || !isset($dirs[$spec['type']])) {
+                continue;
+            }
+            $d = max(0.05, $spec['duration_ms'] / 1000);
+            [$ux, $uy] = $dirs[$spec['type']];
+            $p = $side === 'in' ? "max(0,1-(t-{$start})/{$d})" : '-max(0,1-(' . ($start + $dur) . "-t)/{$d})";
+            if ($ux) {
+                $dx .= '+' . ($ux * $W) . "*{$p}";
+            }
+            if ($uy) {
+                $dy .= '+' . ($uy * $H) . "*{$p}";
+            }
+        }
+        return [$dx, $dy];
     }
 
     private function resolveAssets(array $clips, int $workspaceId): array

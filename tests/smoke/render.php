@@ -27,8 +27,8 @@ $doc = $projects->openDocument($project, $user);
 $v = $doc['tracks'][1]['id'];
 $t = $doc['tracks'][0]['id'];
 $doc['clips'] = [
-    ['id' => 'cl_1', 'track_id' => $v, 'kind' => 'video', 'asset' => $asset['uuid'], 'start_ms' => 0, 'duration_ms' => 3000, 'in_ms' => 0, 'speed' => 1, 'fade_in_ms' => 500, 'filters' => ['saturation' => 1.4]],
-    ['id' => 'cl_2', 'track_id' => $t, 'kind' => 'text', 'start_ms' => 500, 'duration_ms' => 2000, 'text' => ['content' => "Nissan X-Trail\nfrom KES 6,500/day", 'fontSize' => 90, 'color' => '#ffffff', 'strokeWidth' => 3], 'transform' => ['x' => 0.5, 'y' => 0.8, 'scale' => 1, 'rotation' => 0, 'opacity' => 1]],
+    ['id' => 'cl_1', 'track_id' => $v, 'kind' => 'video', 'asset' => $asset['uuid'], 'start_ms' => 0, 'duration_ms' => 3000, 'in_ms' => 0, 'speed' => 1, 'fade_in_ms' => 500, 'filters' => ['saturation' => 1.4], 'transform' => ['x' => 0.5, 'y' => 0.5, 'scale' => 0.6, 'rotation' => 0, 'opacity' => 1], 'keyframes' => ['x' => [['t' => 0, 'v' => 0.3, 'ease' => 'linear'], ['t' => 3000, 'v' => 0.7, 'ease' => 'linear']]]],
+    ['id' => 'cl_2', 'track_id' => $t, 'kind' => 'text', 'start_ms' => 500, 'duration_ms' => 2000, 'transition_in' => ['type' => 'slideleft', 'duration_ms' => 500], 'text' => ['content' => "Nissan X-Trail\nfrom KES 6,500/day", 'fontSize' => 90, 'color' => '#ffffff', 'strokeWidth' => 3], 'transform' => ['x' => 0.5, 'y' => 0.8, 'scale' => 1, 'rotation' => 0, 'opacity' => 1]],
 ];
 $doc['duration_ms'] = 3000;
 $doc['clips'][] = ['id' => 'cl_3', 'track_id' => $t, 'kind' => 'text', 'start_ms' => 0, 'duration_ms' => 1500, 'text' => ['content' => 'Book today', 'fontSize' => 40, 'subtitle' => true]];
