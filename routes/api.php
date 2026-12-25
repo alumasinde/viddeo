@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\AiController;
 use App\Controllers\BrandKitController;
 use App\Controllers\ExportController;
 use App\Controllers\MediaController;
@@ -55,6 +56,15 @@ return function (Router $router): void {
         $r->post('/brand-kits/{uuid}/assets', [BrandKitController::class, 'addAsset']);
         $r->delete('/brand-kits/{uuid}/assets/{media}', [BrandKitController::class, 'removeAsset']);
         $r->post('/projects/{uuid}/apply-brand', [BrandKitController::class, 'applyToProject']);
+
+        $r->get('/ai/tasks', [AiController::class, 'tasks']);
+        $r->post('/ai/generate', [AiController::class, 'generate']);
+        $r->post('/ai/media', [AiController::class, 'media']);
+        $r->post('/ai/projects', [AiController::class, 'createProject']);
+        $r->get('/ai/requests', [AiController::class, 'history']);
+        $r->get('/ai/requests/{uuid}', [AiController::class, 'show']);
+        $r->get('/admin/ai-providers', [AiController::class, 'providers']);
+        $r->patch('/admin/ai-providers/{slug}', [AiController::class, 'updateProvider']);
 
         $r->get('/exports', [ExportController::class, 'apiIndex']);
         $r->post('/projects/{uuid}/exports', [ExportController::class, 'store']);

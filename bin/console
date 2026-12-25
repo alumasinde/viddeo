@@ -87,6 +87,43 @@ try {
             }
             break;
 
+        case 'ai:providers':
+            foreach ($app->get(App\Services\Ai\ProviderRegistry::class)->all() as $row) {
+                $p = $app->get(App\Services\Ai\ProviderRegistry::class)->present($row);
+                $out(sprintf('%-18s %-18s %-8s key:%-3s ready:%-3s priority:%d  [%s]', $p['slug'], $p['driver'], $p['is_enabled'] ? 'enabled' : 'off', $p['has_key'] ? 'yes' : 'no', $p['ready'] ? 'yes' : 'no', $p['priority'], implode(',', $p['capabilities'])));
+            }
+            break;
+
+        case 'ai:provider':
+            $slug = (string) ($options['slug'] ?? '');
+            $in = [];
+            foreach (['name', 'driver', 'base-url' => 'base_url', 'priority'] as $k => $v) {
+                $opt = is_int($k) ? $v : $k;
+                if (isset($options[$opt])) {
+                    $in[$v] = $options[$opt];
+                }
+            }
+            if (isset($options['key-env'])) {
+                $in['api_key'] = (string) getenv((string) $options['key-env']);
+            }
+            if (isset($options['capabilities'])) {
+                $in['capabilities'] = explode(',', (string) $options['capabilities']);
+            }
+            if (isset($options['enable']) || isset($options['disable'])) {
+                $in['enabled'] = isset($options['enable']);
+            }
+            foreach (App\Services\Ai\ProviderRegistry::CAPABILITIES as $cap) {
+                if (isset($options['model-' . $cap])) {
+                    $in['models'][$cap] = $options['model-' . $cap];
+                }
+            }
+            if ($slug === '' || $in === []) {
+                throw new InvalidArgumentException('Usage: ai:provider --slug=openai [--driver=openai|openai_compatible|anthropic|mock] [--key-env=OPENAI_API_KEY] [--base-url=https://...] [--capabilities=text,image] [--model-text=gpt-4o-mini] [--priority=10] [--enable|--disable]');
+            }
+            $p = $app->get(App\Services\Ai\ProviderRegistry::class)->configure($slug, $in);
+            $out("Provider {$p['slug']}: " . ($p['ready'] ? 'ready' : 'saved (not ready: enable it and set a key)'));
+            break;
+
         case 'routes':
             $router = $app->get(App\Core\Kernel::class) ? $app->get(App\Core\Http\Router::class) : null;
             foreach ($router->routes() as $r) {
@@ -103,6 +140,8 @@ try {
             $out('  queue:work [--queue=a,b] [--once] [--max-jobs=n]');
             $out('  schedule:run                 Periodic maintenance (cron every minute)');
             $out('  storage:cleanup              Apply storage retention policies');
+            $out('  ai:providers                 List AI providers and whether they are ready');
+            $out('  ai:provider --slug=...       Configure an AI provider (see usage with no options)');
             $out('  routes                       List routes');
     }
 } catch (Throwable $e) {

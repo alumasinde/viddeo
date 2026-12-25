@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\AiController;
 use App\Controllers\BrandKitController;
 use App\Controllers\DashboardController;
 use App\Controllers\ExportController;
@@ -35,6 +36,7 @@ return function (Router $router): void {
         $r->get('/templates', [TemplateController::class, 'index'], 'templates');
         $r->get('/templates/{uuid}/thumbnail', [TemplateController::class, 'thumbnail']);
         $r->get('/brand-kits', [BrandKitController::class, 'index'], 'brand-kits');
+        $r->get('/ai', [AiController::class, 'index'], 'ai');
         $r->get('/exports', [ExportController::class, 'index'], 'exports');
         $r->get('/exports/{uuid}/download', [ExportController::class, 'download'], 'exports.download');
         $r->get('/media/{uuid}/{variant:file|thumbnail|proxy|waveform}', [MediaController::class, 'file'], 'media.file');

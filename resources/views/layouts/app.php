@@ -4,7 +4,7 @@ $path = $request->path();
 $nav = [
     ['/dashboard', 'Home', 'home'], ['/projects', 'All projects', 'folder'], ['/projects?type=design', 'Designs', 'image'],
     ['/projects?type=video', 'Videos', 'video'], ['/media', 'Uploads', 'upload'], ['/templates', 'Templates', 'template'],
-    ['/brand-kits', 'Brand kits', 'brand'], ['/exports', 'Exports', 'export'],
+    ['/brand-kits', 'Brand kits', 'brand'], ['/ai', 'AI assistant', 'sparkles'], ['/exports', 'Exports', 'export'],
 ];
 $currentUri = $path . (($q = http_build_query($request->allQuery())) ? '?' . $q : '');
 ?>
