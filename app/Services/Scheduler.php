@@ -24,6 +24,7 @@ final class Scheduler
             $this->queue->push(CleanupJob::class, [], 'cleanup', 0, 500);
             $out && $out('Queued hourly cleanup.');
         }
-        $this->db->query("UPDATE subscriptions SET status = 'expired', updated_at = ? WHERE status IN ('active','past_due') AND current_period_end IS NOT NULL AND current_period_end < ? AND cancel_at_period_end = 1", [now(), now()]);
+        $billing = app(\App\Services\Payments\BillingService::class)->runLifecycle();
+        $out && ($billing['past_due'] || $billing['expired']) && $out("Subscriptions: {$billing['past_due']} past due, {$billing['expired']} expired.");
     }
 }

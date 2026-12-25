@@ -49,7 +49,21 @@ Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 design edit
 | Offline speech engines: auto-captions (whisper.cpp) and voiceovers (Piper), no API key | ✅ | `scripts/install-local-ai.sh`, driver `local` |
 | AI on/off switch (platform flag `ai_assistant` + per-workspace setting; hides AI buttons when off) | ✅ | toggle on the AI page for owners/admins |
 | Image / video generation via additional vendors | ⬜ | add a driver |
-## Phase 6 — SaaS (subscriptions, payments, teams, collaboration, admin)  ⬜
+## Phase 6 — SaaS (subscriptions, payments, teams, collaboration, admin)  🚧
+
+| Feature | Status | Notes |
+|---|---|---|
+| Billing page: current plan, usage meters, plan comparison (monthly/yearly), payment history | ✅ | `/billing` |
+| Payment gateway architecture (`PaymentGateway`, `GatewayRegistry`, enabled via `billing.providers` setting) | ✅ | `app/Services/Payments` |
+| M-Pesa Express (Daraja STK push, secret-token callback, status query reconciliation, phone normalisation) | ✅ | `MPESA_*` env; `MPESA_SIMULATE=true` for local dev |
+| Manual / bank-transfer payments confirmed by an administrator | ✅ | `BillingService::confirmManually` |
+| Subscription lifecycle: activate, renew/extend, cancel at period end, resume, past-due grace, expiry | ✅ | `schedule:run` |
+| Raw payment callbacks stored (`payment_events`) | ✅ | migration 0008 |
+| Card payments (Stripe/Flutterwave/Paystack) | ⬜ | add a gateway class |
+| Teams: members, invitations, roles, team workspaces | ⬜ | |
+| Collaboration: share links, collaborators, comments | ⬜ | |
+| Admin panel | ⬜ | |
+| Support tickets + abuse reports | ⬜ | |
 
 
 ## Phase 2 — Graphic design editor (built)

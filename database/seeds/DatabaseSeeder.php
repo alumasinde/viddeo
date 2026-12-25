@@ -166,6 +166,8 @@ $settings = [
     'exports.retention_days' => [30, 'int', 'exports', 'Days to keep export files', false],
     'billing.currency' => ['KES', 'string', 'billing', 'Default currency', true],
     'billing.providers' => [['mpesa', 'manual'], 'json', 'billing', 'Enabled payment providers', false],
+    'billing.grace_days' => [3, 'int', 'billing', 'Days a past-due plan keeps working', false],
+    'billing.manual_instructions' => ['Pay by bank transfer to Viddeo Ltd, Equity Bank, account 0000000000.', 'string', 'billing', 'Instructions for manual payments', false],
 ];
 foreach ($settings as $key => [$value, $type, $group, $label, $public]) {
     $db->query(

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\AiController;
+use App\Controllers\BillingController;
 use App\Controllers\BrandKitController;
 use App\Controllers\ExportController;
 use App\Controllers\MediaController;
@@ -22,6 +23,13 @@ return function (Router $router): void {
         $r->post('/workspaces/{uuid}/switch', [WorkspaceController::class, 'switch']);
         $r->patch('/workspaces/{uuid}/settings', [WorkspaceController::class, 'updateSettings']);
         $r->get('/storage', [WorkspaceController::class, 'storage']);
+
+        $r->get('/billing/plans', [BillingController::class, 'plans']);
+        $r->post('/billing/checkout', [BillingController::class, 'checkout']);
+        $r->get('/billing/payments', [BillingController::class, 'payments']);
+        $r->get('/billing/payments/{uuid}', [BillingController::class, 'payment']);
+        $r->post('/billing/cancel', [BillingController::class, 'cancel']);
+        $r->post('/billing/resume', [BillingController::class, 'resume']);
 
         $r->get('/projects', [ProjectController::class, 'apiIndex']);
         $r->post('/projects', [ProjectController::class, 'store']);

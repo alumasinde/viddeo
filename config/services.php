@@ -38,7 +38,11 @@ return [
         'consumer_secret' => env('MPESA_CONSUMER_SECRET', ''),
         'shortcode' => env('MPESA_SHORTCODE', ''),
         'passkey' => env('MPESA_PASSKEY', ''),
-        'callback_url' => env('MPESA_CALLBACK_URL', ''),
+        'callback_url' => env('MPESA_CALLBACK_URL', env('APP_URL', '')),
+        'transaction_type' => env('MPESA_TRANSACTION_TYPE', 'CustomerPayBillOnline'),
+        'till' => env('MPESA_TILL', ''),
+        // Development only: fake STK prompts confirmed by a queued job, no Safaricom calls.
+        'simulate' => (bool) env('MPESA_SIMULATE', false),
     ],
 
     'mail' => [
