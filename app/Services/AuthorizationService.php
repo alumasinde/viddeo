@@ -35,6 +35,11 @@ final class AuthorizationService
         return in_array($permission, $this->permissionCache[$roleId], true);
     }
 
+    public function forgetMembership(int $userId, int $workspaceId): void
+    {
+        unset($this->memberCache[$userId . ':' . $workspaceId]);
+    }
+
     public function workspaceRole(int $userId, int $workspaceId): ?string
     {
         $key = $userId . ':' . $workspaceId;

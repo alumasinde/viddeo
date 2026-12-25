@@ -60,7 +60,10 @@ Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 design edit
 | Subscription lifecycle: activate, renew/extend, cancel at period end, resume, past-due grace, expiry | ✅ | `schedule:run` |
 | Raw payment callbacks stored (`payment_events`) | ✅ | migration 0008 |
 | Card payments (Stripe/Flutterwave/Paystack) | ⬜ | add a gateway class |
-| Teams: members, invitations, roles, team workspaces | ⬜ | |
+| Team page: members, role changes (admin/editor/viewer), remove, leave | ✅ | `/team` |
+| Invitations: 7-day email-bound link, in-app notification, sign-in/register returns to the invite, revoke | ✅ | seats limited by `team.max_members` |
+| Team workspaces (create, switch) limited by `workspaces.max` | ✅ | |
+| Invitation emails (SMTP) | ⬜ | links are shared manually for now |
 | Collaboration: share links, collaborators, comments | ⬜ | |
 | Admin panel | ⬜ | |
 | Support tickets + abuse reports | ⬜ | |

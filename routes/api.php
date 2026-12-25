@@ -10,6 +10,7 @@ use App\Controllers\ExportController;
 use App\Controllers\MediaController;
 use App\Controllers\NotificationController;
 use App\Controllers\ProjectController;
+use App\Controllers\TeamController;
 use App\Controllers\TemplateController;
 use App\Controllers\WorkspaceController;
 use App\Core\Http\Router;
@@ -23,6 +24,12 @@ return function (Router $router): void {
         $r->post('/workspaces/{uuid}/switch', [WorkspaceController::class, 'switch']);
         $r->patch('/workspaces/{uuid}/settings', [WorkspaceController::class, 'updateSettings']);
         $r->get('/storage', [WorkspaceController::class, 'storage']);
+
+        $r->post('/workspaces', [TeamController::class, 'createWorkspace']);
+        $r->post('/team/invitations', [TeamController::class, 'invite']);
+        $r->delete('/team/invitations/{id:\d+}', [TeamController::class, 'revoke']);
+        $r->patch('/team/members/{uuid}', [TeamController::class, 'updateMember']);
+        $r->delete('/team/members/{uuid}', [TeamController::class, 'removeMember']);
 
         $r->get('/billing/plans', [BillingController::class, 'plans']);
         $r->post('/billing/checkout', [BillingController::class, 'checkout']);

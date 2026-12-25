@@ -4,7 +4,7 @@ $path = $request->path();
 $nav = [
     ['/dashboard', 'Home', 'home'], ['/projects', 'All projects', 'folder'], ['/projects?type=design', 'Designs', 'image'],
     ['/projects?type=video', 'Videos', 'video'], ['/media', 'Uploads', 'upload'], ['/templates', 'Templates', 'template'],
-    ['/brand-kits', 'Brand kits', 'brand'], ['/ai', 'AI assistant', 'sparkles'], ['/exports', 'Exports', 'export'],
+    ['/brand-kits', 'Brand kits', 'brand'], ['/ai', 'AI assistant', 'sparkles'], ['/exports', 'Exports', 'export'], ['/team', 'Team', 'users'], ['/billing', 'Billing', 'card'],
 ];
 if (empty($aiOn) && !in_array($wsRole ?? null, ['owner', 'admin'], true)) {
     $nav = array_values(array_filter($nav, fn ($n) => $n[0] !== '/ai'));

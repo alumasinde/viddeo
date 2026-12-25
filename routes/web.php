@@ -10,6 +10,7 @@ use App\Controllers\DashboardController;
 use App\Controllers\ExportController;
 use App\Controllers\MediaController;
 use App\Controllers\ProjectController;
+use App\Controllers\TeamController;
 use App\Controllers\TemplateController;
 use App\Controllers\WorkspaceController;
 use App\Core\Http\Request;
@@ -21,6 +22,7 @@ return function (Router $router): void {
     $router->group(['middleware' => ['throttle:120,1']], function (Router $r) {
         $r->post('/webhooks/mpesa/{token}', [BillingController::class, 'mpesaCallback']);
     });
+    $router->get('/invitations/{token:[a-f0-9]+}', [TeamController::class, 'showInvitation']);
     $router->get('/health', fn () => Response::json(['status' => 'ok', 'time' => gmdate('c')]));
 
     $router->group(['middleware' => ['guest', 'csrf']], function (Router $r) {
@@ -43,6 +45,8 @@ return function (Router $router): void {
         $r->get('/ai', [AiController::class, 'index'], 'ai');
         $r->get('/exports', [ExportController::class, 'index'], 'exports');
         $r->get('/billing', [BillingController::class, 'index'], 'billing');
+        $r->get('/team', [TeamController::class, 'index'], 'team');
+        $r->post('/invitations/{token:[a-f0-9]+}/accept', [TeamController::class, 'acceptInvitation']);
         $r->get('/exports/{uuid}/download', [ExportController::class, 'download'], 'exports.download');
         $r->get('/media/{uuid}/{variant:file|thumbnail|proxy|waveform}', [MediaController::class, 'file'], 'media.file');
         $r->post('/workspaces/{uuid}/switch', [WorkspaceController::class, 'switch']);

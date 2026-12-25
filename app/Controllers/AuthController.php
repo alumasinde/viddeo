@@ -66,7 +66,8 @@ final class AuthController extends Controller
         }
         $user = $this->auth->register($data['name'], $data['email'], $data['password']);
         $this->auth->login($user);
-        return $request->wantsJson() ? $this->json(['user' => ['uuid' => $user['uuid']]], 201) : Response::redirect('/dashboard');
+        $intended = (string) $this->session->pull('intended', '/dashboard');
+        return $request->wantsJson() ? $this->json(['user' => ['uuid' => $user['uuid']]], 201) : Response::redirect(str_starts_with($intended, '/') && !str_starts_with($intended, '//') ? $intended : '/dashboard');
     }
 
     public function logout(Request $request): Response
