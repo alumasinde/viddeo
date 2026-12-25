@@ -267,7 +267,7 @@ $('#left-panel').addEventListener('click', async (e) => {
     else await addElement({ type: 'text', name: 'Text', x: 0, y: 0, width: u * 0.7, fill: '#111111', text: { content: t.dataset.brandRole === 'heading' ? 'Brand heading' : 'Brand body text', fontSize: Math.round(u * (t.dataset.brandRole === 'heading' ? 0.08 : 0.035)), fontWeight: t.dataset.brandRole === 'heading' ? '700' : '400', fontFamily: f, align: 'center' } });
   } else if (t.dataset.brandText) {
     const k = brandKits[brandIndex];
-    const f = k.fonts?.heading || 'Inter';
+    const f = k.fonts?.heading?.family || 'Inter';
     await ensureFont(f);
     await addElement({ type: 'text', name: 'Text', x: 0, y: 0, width: u * 0.7, fill: k.colors?.primary?.[0] || '#111111', text: { content: t.dataset.brandText, fontSize: Math.round(u * 0.05), fontWeight: '700', fontFamily: f, align: 'center' } });
   } else if (t.id === 'brand-apply-all') {
