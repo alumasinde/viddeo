@@ -34,7 +34,18 @@ Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 design edit
 ## Phase 2 — Graphic design editor  ⬜
 ## Phase 3 — Video editor  ⬜
 ## Phase 4 — Templates & branding  ⬜
-## Phase 5 — AI assistant  ⬜
+## Phase 5 — AI assistant  🟡 (core built)
+
+| Feature | Status | Notes |
+|---|---|---|
+| Provider abstraction (mock / OpenAI / Anthropic / OpenAI-compatible), priority + fallback | ✅ | `app/Services/Ai`, keys encrypted in `ai_providers` |
+| Tasks: campaign, headlines, copy, CTAs, captions + hashtags, script, storyboard, product description, palettes, layouts, subtitles | ✅ | output normalised, always editable |
+| Entitlements (`ai.enabled`, `ai.monthly_requests`), rate limit, `ai_requests` log, usage records | ✅ | |
+| AI assistant page with editable results; create video / design from result (+ brand kit) | ✅ | |
+| Image generation, text-to-speech, auto-captions (queued `AiMediaJob`, saved to Uploads) | ✅ | needs an OpenAI key |
+| Provider admin API + `ai:providers` / `ai:provider` console commands | ✅ | admin UI in Phase 6 |
+| AI panels inside the design and video editors | ⬜ | |
+| Image / video generation via additional vendors | ⬜ | add a driver |
 ## Phase 6 — SaaS (subscriptions, payments, teams, collaboration, admin)  ⬜
 
 
