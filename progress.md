@@ -64,7 +64,11 @@ Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 design edit
 | Invitations: 7-day email-bound link, in-app notification, sign-in/register returns to the invite, revoke | ✅ | seats limited by `team.max_members` |
 | Team workspaces (create, switch) limited by `workspaces.max` | ✅ | |
 | Invitation emails (SMTP) | ⬜ | links are shared manually for now |
-| Collaboration: share links, collaborators, comments | ⬜ | |
+| Share drawer in both editors: visibility, per-project collaborators (viewer/commenter/editor) | ✅ | `public/assets/js/editor/collab.js` |
+| Share links: view / comment / copy-as-template, optional password + expiry, view counts, turn off | ✅ | public page `/s/{token}` with preview or latest video export |
+| Comments: threaded replies, resolve/reopen, delete, pinned to design page or video timecode (click to jump) | ✅ | gated by `collaboration.comments` |
+| Project activity feed | ✅ | |
+| Real-time co-editing (live cursors) | ⬜ | permission model is ready for it |
 | Admin panel | ⬜ | |
 | Support tickets + abuse reports | ⬜ | |
 

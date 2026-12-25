@@ -21,6 +21,8 @@
     <label class="ml-2 flex items-center gap-1 text-xs text-ink-500"><input type="checkbox" id="snap-toggle" checked> Snap</label>
     <div class="ml-auto flex items-center gap-2">
       <button class="btn-secondary btn-sm" data-cmd="resize">Resize</button>
+      <button class="btn-secondary btn-sm" data-collab="comments">Comments</button>
+      <button class="btn-secondary btn-sm" data-collab="share">Share</button>
       <button class="btn-secondary btn-sm" data-cmd="versions">History</button>
       <button class="btn-secondary btn-sm" data-cmd="save">Save</button>
       <button class="btn-primary btn-sm" data-cmd="export">Export</button>
@@ -43,4 +45,5 @@
 <?php $this->start('scripts'); ?>
 <script src="<?= asset('vendor/fabric.min.js') ?>"></script>
 <script type="module" src="<?= asset('js/editor/design/main.js') ?>"></script>
+<script type="module" src="<?= asset('js/editor/collab.js') ?>"></script>
 <?php $this->stop(); ?>

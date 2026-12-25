@@ -827,3 +827,6 @@ function refreshUi() {
   window.addEventListener('resize', () => zoomToFit());
   window.viddeoEditor = { canvas, doc, history, autosave, loadPage, addElement };
 })();
+
+window.viddeoEditorContext = () => ({ page_key: String(doc.pages[pageIndex]?.id ?? '') });
+window.viddeoEditorGoto = ({ page_key }) => { const i = doc.pages.findIndex((p) => String(p.id) === page_key); if (i >= 0 && i !== pageIndex) { syncPage(); updateThumb(); loadPage(i); } };

@@ -912,5 +912,7 @@ class VideoEditor {
 }
 
 const editor = new VideoEditor();
+window.viddeoEditorContext = () => ({ time_ms: Math.round(editor.time) });
+window.viddeoEditorGoto = ({ time_ms }) => { if (time_ms !== undefined) editor.seek?.(time_ms); };
 window.videoEditor = editor;
 editor.init();

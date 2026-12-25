@@ -22,6 +22,8 @@
       <option value="1920x1080">16:9</option><option value="1080x1920">9:16</option><option value="1080x1080">1:1</option><option value="1080x1350">4:5</option><option value="custom">Custom…</option>
     </select>
     <div class="ml-auto flex items-center gap-2">
+      <button class="ve-btn" data-collab="comments">Comments</button>
+      <button class="ve-btn" data-collab="share">Share</button>
       <button class="ve-btn" data-cmd="history">History</button>
       <button class="ve-btn" data-cmd="save">Save</button>
       <button class="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-500" data-cmd="export">Export</button>
@@ -79,4 +81,5 @@
   </section>
 </div>
 <div id="ve-modal-root"></div>
+<script type="module" src="<?= asset('js/editor/collab.js') ?>"></script>
 <script type="module" src="/assets/js/editor/video/main.js?v=<?= e((string) @filemtime(base_path('public/assets/js/editor/video/main.js'))) ?>"></script>

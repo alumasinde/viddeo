@@ -10,6 +10,7 @@ use App\Controllers\ExportController;
 use App\Controllers\MediaController;
 use App\Controllers\NotificationController;
 use App\Controllers\ProjectController;
+use App\Controllers\CollaborationController;
 use App\Controllers\TeamController;
 use App\Controllers\TemplateController;
 use App\Controllers\WorkspaceController;
@@ -25,6 +26,17 @@ return function (Router $router): void {
         $r->patch('/workspaces/{uuid}/settings', [WorkspaceController::class, 'updateSettings']);
         $r->get('/storage', [WorkspaceController::class, 'storage']);
 
+        $r->get('/projects/{uuid}/sharing', [CollaborationController::class, 'sharing']);
+        $r->patch('/projects/{uuid}/sharing', [CollaborationController::class, 'setVisibility']);
+        $r->post('/projects/{uuid}/links', [CollaborationController::class, 'createLink']);
+        $r->delete('/projects/{uuid}/links/{link}', [CollaborationController::class, 'revokeLink']);
+        $r->post('/projects/{uuid}/collaborators', [CollaborationController::class, 'addCollaborator']);
+        $r->delete('/projects/{uuid}/collaborators/{user}', [CollaborationController::class, 'removeCollaborator']);
+        $r->get('/projects/{uuid}/comments', [CollaborationController::class, 'comments']);
+        $r->post('/projects/{uuid}/comments', [CollaborationController::class, 'addComment']);
+        $r->patch('/projects/{uuid}/comments/{comment}', [CollaborationController::class, 'updateComment']);
+        $r->delete('/projects/{uuid}/comments/{comment}', [CollaborationController::class, 'deleteComment']);
+        $r->get('/projects/{uuid}/activity', [CollaborationController::class, 'activity']);
         $r->post('/workspaces', [TeamController::class, 'createWorkspace']);
         $r->post('/team/invitations', [TeamController::class, 'invite']);
         $r->delete('/team/invitations/{id:\d+}', [TeamController::class, 'revoke']);

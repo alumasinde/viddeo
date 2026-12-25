@@ -10,6 +10,7 @@ use App\Controllers\DashboardController;
 use App\Controllers\ExportController;
 use App\Controllers\MediaController;
 use App\Controllers\ProjectController;
+use App\Controllers\ShareController;
 use App\Controllers\TeamController;
 use App\Controllers\TemplateController;
 use App\Controllers\WorkspaceController;
@@ -21,6 +22,12 @@ return function (Router $router): void {
     $router->get('/', fn (Request $r) => Response::redirect($r->attribute('user') ? '/dashboard' : '/login'));
     $router->group(['middleware' => ['throttle:120,1']], function (Router $r) {
         $r->post('/webhooks/mpesa/{token}', [BillingController::class, 'mpesaCallback']);
+    });
+    $router->get('/s/{token:[a-f0-9]+}', [ShareController::class, 'show']);
+    $router->get('/s/{token:[a-f0-9]+}/thumbnail', [ShareController::class, 'thumbnail']);
+    $router->get('/s/{token:[a-f0-9]+}/video', [ShareController::class, 'video']);
+    $router->group(['middleware' => ['csrf', 'throttle:30,1']], function (Router $r) {
+        $r->post('/s/{token:[a-f0-9]+}/unlock', [ShareController::class, 'unlock']);
     });
     $router->get('/invitations/{token:[a-f0-9]+}', [TeamController::class, 'showInvitation']);
     $router->get('/health', fn () => Response::json(['status' => 'ok', 'time' => gmdate('c')]));
@@ -46,6 +53,8 @@ return function (Router $router): void {
         $r->get('/exports', [ExportController::class, 'index'], 'exports');
         $r->get('/billing', [BillingController::class, 'index'], 'billing');
         $r->get('/team', [TeamController::class, 'index'], 'team');
+        $r->post('/s/{token:[a-f0-9]+}/comments', [ShareController::class, 'comment']);
+        $r->post('/s/{token:[a-f0-9]+}/duplicate', [ShareController::class, 'duplicate']);
         $r->post('/invitations/{token:[a-f0-9]+}/accept', [TeamController::class, 'acceptInvitation']);
         $r->get('/exports/{uuid}/download', [ExportController::class, 'download'], 'exports.download');
         $r->get('/media/{uuid}/{variant:file|thumbnail|proxy|waveform}', [MediaController::class, 'file'], 'media.file');
