@@ -69,6 +69,52 @@ class VideoEditor {
   get fps() { return this.doc.canvas.fps || 30; }
   clip(id) { return this.doc.clips.find((c) => c.id === id); }
   track(id) { return this.doc.tracks.find((t) => t.id === id); }
+  insertCues(items) {
+    let track = this.doc.tracks.find((t) => t.kind === 'text' && t.name.startsWith('Captions'));
+    if (!track) { track = this.addTrack('text', false); track.name = 'Captions'; }
+    let added = 0;
+    for (const s of items) {
+      const c = newClip('text', track.id, Math.round(s.start), { name: 'Caption', duration_ms: Math.max(100, Math.round(s.end - s.start)), text: { content: s.text, fontFamily: 'Inter', fontSize: 48, fontWeight: '700', color: '#ffffff', align: 'center', strokeColor: '#000000', strokeWidth: 0, background: null, subtitle: true } });
+      c.transform.y = 0.88;
+      if (!overlaps(this.doc, track.id, c.start_ms, c.duration_ms)) { this.doc.clips.push(c); added++; }
+    }
+    recomputeDuration(this.doc);
+    this.commit();
+    return added;
+  }
+
+  async scriptToCaptions() {
+    const script = await promptDialog('Paste the voiceover script. Captions are timed from the playhead.', '');
+    if (!script || script.trim().length < 3) return;
+    try {
+      const { data } = await api('POST', '/api/v1/ai/generate', { task: 'subtitles', prompt: script.trim(), project: project.uuid });
+      const at = this.time;
+      const n = this.insertCues(data.output.cues.map((c) => ({ start: at + c.start_s * 1000, end: at + c.end_s * 1000, text: c.text })));
+      toast(`Added ${n} captions.`);
+      this.showTab('captions');
+    } catch (err) { toast(err.message, 'error'); }
+  }
+
+  async autoCaptions() {
+    const clip = this.selectedClips().find((c) => (c.kind === 'video' || c.kind === 'audio') && c.asset);
+    if (!clip) return toast('Select a video or audio clip on the timeline first.', 'error');
+    try {
+      let { data } = await api('POST', '/api/v1/ai/media', { kind: 'captions', media: clip.asset, project: project.uuid });
+      toast('Transcribing… this can take a minute.');
+      while (data.status === 'pending') {
+        await new Promise((r) => setTimeout(r, 2500));
+        ({ data } = await api('GET', `/api/v1/ai/requests/${data.uuid}`));
+      }
+      if (data.status !== 'completed') return toast('Transcription failed. Please try again.', 'error');
+      const speed = clip.speed || 1;
+      const end = clip.start_ms + clip.duration_ms;
+      const items = data.output.cues.map((c) => ({ start: clip.start_ms + (c.start_s * 1000 - clip.in_ms) / speed, end: clip.start_ms + (c.end_s * 1000 - clip.in_ms) / speed, text: c.text }))
+        .filter((c) => c.end > clip.start_ms && c.start < end).map((c) => ({ ...c, start: Math.max(clip.start_ms, c.start), end: Math.min(end, c.end) }));
+      toast(`Added ${this.insertCues(items)} captions.`);
+      this.showTab('captions');
+    } catch (err) { toast(err.message, 'error'); }
+  }
+
   selectedClips() { return this.doc.clips.filter((c) => this.selected.has(c.id)); }
 
   // ---- state ----------------------------------------------------------
@@ -417,7 +463,7 @@ class VideoEditor {
       const subs = this.doc.clips.filter((c) => c.kind === 'text' && c.text?.subtitle).sort((a, b) => a.start_ms - b.start_ms);
       p.innerHTML = `<h3 class="mb-2 text-sm font-semibold">Captions</h3>
         <div class="mb-3 grid grid-cols-2 gap-2 text-xs"><button class="ve-card py-2" data-caption="add">+ Caption at playhead</button><label class="ve-card cursor-pointer py-2 text-center">Import .srt<input type="file" accept=".srt,.vtt" hidden data-srt></label>
-        <button class="ve-card py-2" data-caption="export" ${subs.length ? '' : 'disabled'}>Download .srt</button><button class="ve-card py-2" data-caption="auto">Auto-captions</button></div>
+        <button class="ve-card py-2" data-caption="export" ${subs.length ? '' : 'disabled'}>Download .srt</button><button class="ve-card py-2" data-caption="auto" title="Transcribe the selected video or audio clip">Auto-captions</button><button class="ve-card col-span-2 py-2" data-caption="script">✦ Captions from a script (AI)</button></div>
         <div class="space-y-2">${subs.map((c) => `<div class="rounded-lg border border-white/10 p-2 ${this.selected.has(c.id) ? 'border-brand-500' : ''}" data-sub="${c.id}">
           <div class="mb-1 flex gap-1 text-[11px]"><input class="ve-input w-20" type="number" step="0.1" min="0" value="${(c.start_ms / 1000).toFixed(2)}" data-sf="start"><span class="py-1">→</span><input class="ve-input w-20" type="number" step="0.1" min="0" value="${(clipEnd(c) / 1000).toFixed(2)}" data-sf="end"><button class="ml-auto text-ink-500 hover:text-red-400" data-sf="del">✕</button></div>
           <textarea class="ve-input w-full" rows="2" data-sf="text">${escapeHtml(c.text.content)}</textarea></div>`).join('') || '<p class="text-xs text-ink-500">No captions yet.</p>'}</div>`;
@@ -431,15 +477,8 @@ class VideoEditor {
       if (e.target.matches('[data-srt]')) {
         const items = parseSrt(await e.target.files[0].text());
         if (!items.length) return toast('No captions found in that file.', 'error');
-        let track = this.doc.tracks.find((t) => t.kind === 'text' && t.name.startsWith('Captions'));
-        if (!track) { track = this.addTrack('text', false); track.name = 'Captions'; }
-        for (const s of items) {
-          const c = newClip('text', track.id, s.start, { name: 'Caption', duration_ms: Math.max(100, s.end - s.start), text: { content: s.text, fontFamily: 'Inter', fontSize: 48, fontWeight: '700', color: '#ffffff', align: 'center', strokeColor: '#000000', strokeWidth: 0, background: null, subtitle: true } });
-          c.transform.y = 0.88;
-          if (!overlaps(this.doc, track.id, c.start_ms, c.duration_ms)) this.doc.clips.push(c);
-        }
+        this.insertCues(items);
         toast(`Imported ${items.length} captions.`);
-        this.commit();
       }
       const sub = e.target.closest('[data-sub]');
       if (sub) {
@@ -484,7 +523,8 @@ class VideoEditor {
         a.click();
         return;
       }
-      if (cap?.dataset.caption === 'auto') return toast('Auto-captions need a speech-to-text provider. An administrator can connect one under AI providers.');
+      if (cap?.dataset.caption === 'auto') return this.autoCaptions();
+      if (cap?.dataset.caption === 'script') return this.scriptToCaptions();
       if (e.target.closest('[data-sf="del"]')) {
         const id = e.target.closest('[data-sub]').dataset.sub;
         this.doc.clips = this.doc.clips.filter((c) => c.id !== id);

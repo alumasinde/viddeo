@@ -152,6 +152,15 @@ async function addElement(el, select = true) {
 const unit = () => Math.min(doc.canvas.width, doc.canvas.height);
 
 // ---- Left panels ------------------------------------------------------------
+let aiBrief = '';
+let aiOut = '';
+function aiRender(task, o) {
+  const btn = (t, size) => `<button class="block w-full rounded-md border border-ink-200 px-2 py-1.5 text-left hover:border-brand-400 hover:bg-brand-50" data-ai-text="${escapeHtml(t)}" data-size="${size}">${escapeHtml(t)}</button>`;
+  if (task === 'colors') return o.palettes.map((p) => `<p class="mt-2 font-medium">${escapeHtml(p.name)}</p><div class="flex gap-1">${p.colors.map((c) => `<button class="h-7 w-7 rounded ring-1 ring-black/10" style="background:${escapeHtml(c)}" title="${escapeHtml(c)}" data-brand-color="${escapeHtml(c)}"></button>`).join('')}</div>`).join('');
+  const items = [...(o.headlines || []).map((t) => [t, 'heading']), ...(o.headline ? [[o.headline, 'heading']] : []), ...(o.short ? [[o.short, 'subheading']] : []), ...(o.body ? [[o.body, 'body']] : []), ...(o.long ? [[o.long, 'body']] : []), ...(o.bullets || []).map((t) => [t, 'body']), ...(o.ctas || []).map((t) => [t, 'subheading'])];
+  return items.map(([t, sz]) => btn(t, sz)).join('');
+}
+
 const panels = {
   text() {
     return `<h3 class="mb-3 text-sm font-semibold">Text</h3>
@@ -182,6 +191,13 @@ const panels = {
       <label class="label mt-4 text-xs">Image</label><p class="text-xs text-ink-500">Select an image on the canvas and click "Set as background", or pick from uploads.</p>
       <button class="btn-secondary btn-sm mt-2 w-full" id="bg-from-selection">Set selected image as background</button>
       ${bg.type === 'image' ? '<button class="btn-ghost btn-sm mt-2 w-full" id="bg-clear">Remove background image</button>' : ''}`;
+  },
+  ai() {
+    return `<h3 class="mb-3 text-sm font-semibold">AI assistant</h3>
+      <select class="input mb-2 py-1 text-sm" id="ai-task"><option value="headline">Headlines</option><option value="copy">Marketing copy</option><option value="cta">Calls to action</option><option value="product_description">Product description</option><option value="colors">Colour palettes</option></select>
+      <textarea class="input mb-2 text-sm" id="ai-brief" rows="4" maxlength="4000" placeholder="What is this design for?">${escapeHtml(aiBrief)}</textarea>
+      <button class="btn-primary btn-sm mb-3 w-full" data-ai-run>✦ Generate</button><div id="ai-out" class="space-y-1 text-xs">${aiOut}</div>
+      <p class="mt-3 text-[11px] text-ink-400">Click a result to add it as text, or a colour to apply it. Everything stays editable.</p>`;
   },
   brand() {
     setTimeout(loadBrand, 0);
@@ -254,6 +270,19 @@ $('#left-panel').addEventListener('click', async (e) => {
     await addElement({ type: 'icon', name: t.dataset.addIcon, path: ICONS[t.dataset.addIcon], x: 0, y: 0, width: u * 0.15, height: u * 0.15, fill: 'transparent', stroke: { color: '#111111', width: 2 } });
   } else if (t.dataset.addImage) {
     await addImage(t.dataset.addImage, +t.dataset.w, +t.dataset.h);
+  } else if (t.hasAttribute('data-ai-run')) {
+    aiBrief = $('#ai-brief').value.trim();
+    const task = $('#ai-task').value;
+    if (aiBrief.length < 3) return toast('Describe what the design is for first.', 'error');
+    t.disabled = true; t.textContent = 'Generating…';
+    try {
+      const { data } = await api('POST', '/api/v1/ai/generate', { task, prompt: aiBrief, project: project.uuid });
+      aiOut = aiRender(task, data.output);
+      $('#ai-out').innerHTML = aiOut;
+    } catch (err) { toast(err.message, 'error'); } finally { t.disabled = false; t.textContent = '✦ Generate'; }
+  } else if (t.dataset.aiText) {
+    const cfg = { heading: [u * 0.08, '700'], subheading: [u * 0.05, '600'], body: [u * 0.032, '400'] }[t.dataset.size] || [u * 0.04, '400'];
+    await addElement({ type: 'text', name: 'AI text', x: 0, y: 0, width: u * 0.8, fill: '#111111', text: { content: t.dataset.aiText, fontSize: Math.round(cfg[0]), fontWeight: cfg[1], fontFamily: 'Inter', align: 'center' } });
   } else if (t.dataset.brandColor) {
     const objs = canvas.getActiveObjects();
     if (!objs.length) return setBackground({ type: 'color', color: t.dataset.brandColor });

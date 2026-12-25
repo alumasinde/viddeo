@@ -44,7 +44,8 @@ Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 design edit
 | AI assistant page with editable results; create video / design from result (+ brand kit) | ✅ | |
 | Image generation, text-to-speech, auto-captions (queued `AiMediaJob`, saved to Uploads) | ✅ | needs an OpenAI key |
 | Provider admin API + `ai:providers` / `ai:provider` console commands | ✅ | admin UI in Phase 6 |
-| AI panels inside the design and video editors | ⬜ | |
+| AI panel in the design editor (headlines, copy, CTAs, palettes → canvas) | ✅ | |
+| Video editor: captions from a script (AI) and auto-captions of the selected clip | ✅ | auto-captions need a speech-to-text provider |
 | Image / video generation via additional vendors | ⬜ | add a driver |
 ## Phase 6 — SaaS (subscriptions, payments, teams, collaboration, admin)  ⬜
 
