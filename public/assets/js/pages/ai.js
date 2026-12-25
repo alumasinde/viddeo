@@ -40,7 +40,8 @@ function edited() {
 function show(req) {
   current = req;
   if (req.status !== 'completed') { box.innerHTML = `<div class="empty">${escapeHtml(req.status === 'failed' ? 'This request failed. Please try again.' : 'Working…')}</div>`; return; }
-  const sections = Object.entries(req.output).map(([k, v]) => `<section class="mb-5"><h3 class="mb-2 flex items-center justify-between text-sm font-semibold">${escapeHtml(LABELS[k] || k)}
+  const order = Object.keys(LABELS);
+  const sections = Object.entries(req.output).sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)).map(([k, v]) => `<section class="mb-5"><h3 class="mb-2 flex items-center justify-between text-sm font-semibold">${escapeHtml(LABELS[k] || k)}
     ${typeof v === 'string' || (Array.isArray(v) && typeof v[0] === 'string') ? `<button class="btn-ghost btn-sm" data-copy-section="${escapeHtml(k)}">Copy</button>` : ''}</h3>${field(v, [k])}</section>`).join('');
   const canVideo = VIDEO.includes(req.task);
   const canDesign = DESIGN.includes(req.task);
