@@ -94,3 +94,16 @@ DB_DATABASE=viddeo_test php bin/console migrate --seed   # once
 vendor/bin/phpunit                                       # unit + integration (uses viddeo_test)
 php tests/smoke/render.php mp4                           # real FFmpeg render end to end
 ```
+
+## Offline AI (no API key)
+
+The editors never depend on AI. Text tools use the built-in offline assistant. For offline auto-captions and voiceovers, install the local speech engines once:
+
+```bash
+scripts/install-local-ai.sh            # builds whisper.cpp, downloads Piper + a voice into ~/viddeo-ai
+# add the printed LOCAL_* lines to .env, then:
+php bin/console ai:provider --slug=local --driver=local --name="Offline speech engines" --capabilities=voice,captions --enable
+php bin/console queue:work             # the default queues include "ai"
+```
+
+Workspace owners/admins can switch AI tools off on the AI page; the platform-wide switch is the `ai_assistant` feature flag.

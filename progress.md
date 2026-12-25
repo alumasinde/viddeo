@@ -46,6 +46,8 @@ Last updated: Phase 1 built (push to GitHub blocked by 403); Phase 2 design edit
 | Provider admin API + `ai:providers` / `ai:provider` console commands | ✅ | admin UI in Phase 6 |
 | AI panel in the design editor (headlines, copy, CTAs, palettes → canvas) | ✅ | |
 | Video editor: captions from a script (AI) and auto-captions of the selected clip | ✅ | auto-captions need a speech-to-text provider |
+| Offline speech engines: auto-captions (whisper.cpp) and voiceovers (Piper), no API key | ✅ | `scripts/install-local-ai.sh`, driver `local` |
+| AI on/off switch (platform flag `ai_assistant` + per-workspace setting; hides AI buttons when off) | ✅ | toggle on the AI page for owners/admins |
 | Image / video generation via additional vendors | ⬜ | add a driver |
 ## Phase 6 — SaaS (subscriptions, payments, teams, collaboration, admin)  ⬜
 
