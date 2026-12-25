@@ -10,13 +10,14 @@ use App\Core\Exceptions\ValidationException;
 use App\Core\Support\Crypto;
 use App\Services\Ai\Drivers\AiDriver;
 use App\Services\Ai\Drivers\AnthropicDriver;
+use App\Services\Ai\Drivers\LocalDriver;
 use App\Services\Ai\Drivers\MockDriver;
 use App\Services\Ai\Drivers\OpenAiDriver;
 
 /** Data-driven provider list (ai_providers). Credentials are stored encrypted with APP_KEY. */
 class ProviderRegistry
 {
-    public const DRIVERS = ['mock', 'openai', 'openai_compatible', 'anthropic'];
+    public const DRIVERS = ['mock', 'local', 'openai', 'openai_compatible', 'anthropic'];
     public const CAPABILITIES = ['text', 'image', 'voice', 'captions'];
 
     public function __construct(private Database $db, private Crypto $crypto, private HttpClient $http)
@@ -47,6 +48,7 @@ class ProviderRegistry
         $key = (string) ($cfg['api_key'] ?? config('services.ai.' . $row['driver'] . '.api_key', ''));
         return match ($row['driver']) {
             'mock' => new MockDriver(),
+            'local' => LocalDriver::fromConfig((array) config('services.ai.local', [])),
             'openai' => $key !== '' ? new OpenAiDriver($this->http, $key, 'https://api.openai.com/v1', $models) : null,
             'openai_compatible' => $key !== '' && !empty($cfg['base_url']) ? new OpenAiDriver($this->http, $key, (string) $cfg['base_url'], $models) : null,
             'anthropic' => $key !== '' ? new AnthropicDriver($this->http, $key, 'https://api.anthropic.com/v1', $models) : null,
@@ -64,7 +66,8 @@ class ProviderRegistry
     {
         $out = [];
         foreach ($this->all() as $row) {
-            if ((int) $row['is_enabled'] === 1 && in_array($capability, self::caps($row), true) && ($driver = $this->make($row)) !== null) {
+            if ((int) $row['is_enabled'] === 1 && in_array($capability, self::caps($row), true) && ($driver = $this->make($row)) !== null
+                && (!$driver instanceof LocalDriver || $driver->supports($capability))) {
                 $out[] = [$row, $driver];
             }
         }

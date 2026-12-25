@@ -39,8 +39,27 @@ class AiService
     ) {
     }
 
+    /** AI is on for a workspace when the platform flag is on and the workspace has not turned it off. */
+    public function switchedOn(int $workspaceId): bool
+    {
+        if (!app(\App\Services\SettingsService::class)->flag('ai_assistant')) {
+            return false;
+        }
+        $settings = json_decode((string) $this->db->fetchValue('SELECT settings FROM workspaces WHERE id = ?', [$workspaceId]), true);
+        return ($settings['ai_enabled'] ?? true) !== false;
+    }
+
+    /** Switched on and included in the workspace's plan: AI controls are shown in the editors. */
+    public function available(int $workspaceId): bool
+    {
+        return $this->switchedOn($workspaceId) && $this->entitlements->enabled($workspaceId, 'ai.enabled');
+    }
+
     public function guard(array $user, int $workspaceId): void
     {
+        if (!$this->switchedOn($workspaceId)) {
+            throw new \App\Core\Exceptions\ForbiddenException('AI tools are turned off for this workspace.');
+        }
         $this->authz->requireWorkspaceRole((int) $user['id'], $workspaceId, 'editor');
         $this->entitlements->requireEnabled($workspaceId, 'ai.enabled', 'The AI creative assistant is not included in your plan. Upgrade to use it.');
         $used = $this->entitlements->usedThisPeriod($workspaceId, 'ai.requests');

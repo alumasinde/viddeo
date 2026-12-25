@@ -5,6 +5,7 @@
     'document' => $document,
     'chunkSize' => (int) config('storage.uploads.chunk_size'),
     'transitions' => \App\Services\Editor\DocumentService::TRANSITIONS,
+    'ai' => (bool) ($aiAvailable ?? true),
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?></script>
 <?php $this->stop(); ?>
 <div id="video-editor" class="ve flex h-screen select-none flex-col">

@@ -44,6 +44,9 @@ abstract class Controller
                 'workspaces' => app(WorkspaceService::class)->forUser((int) $user['id']),
                 'unreadNotifications' => app(NotificationService::class)->unreadCount((int) $user['id']),
                 'plan' => app(EntitlementService::class)->plan((int) $ws['id']),
+                'aiOn' => app(\App\Services\Ai\AiService::class)->switchedOn((int) $ws['id']),
+                'aiAvailable' => app(\App\Services\Ai\AiService::class)->available((int) $ws['id']),
+                'wsRole' => app(\App\Services\AuthorizationService::class)->workspaceRole((int) $user['id'], (int) $ws['id']),
             ];
         }
         return Response::html(app(View::class)->render($template, $data));

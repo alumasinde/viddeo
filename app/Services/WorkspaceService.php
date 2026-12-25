@@ -37,6 +37,23 @@ final class WorkspaceService
         });
     }
 
+    /** Owners and admins change workspace preferences such as turning AI tools on or off. */
+    public function updateSettings(array $user, string $uuid, array $changes): array
+    {
+        $ws = $this->db->fetch('SELECT * FROM workspaces WHERE uuid = ? AND deleted_at IS NULL', [$uuid]);
+        if ($ws === null) {
+            throw new NotFoundException();
+        }
+        $this->authz->requireWorkspaceRole((int) $user['id'], (int) $ws['id'], 'admin');
+        $settings = json_decode((string) ($ws['settings'] ?? ''), true) ?: [];
+        if (array_key_exists('ai_enabled', $changes)) {
+            $settings['ai_enabled'] = filter_var($changes['ai_enabled'], FILTER_VALIDATE_BOOL);
+        }
+        $this->db->update('workspaces', ['settings' => $settings, 'updated_at' => now()], ['id' => $ws['id']]);
+        app(\App\Services\AuditLogger::class)->log('workspace.settings.updated', (int) $user['id'], 'workspace', (int) $ws['id'], [], $changes);
+        return $settings;
+    }
+
     public function find(int $id): array
     {
         $ws = $this->db->fetch('SELECT * FROM workspaces WHERE id = ? AND deleted_at IS NULL', [$id]);

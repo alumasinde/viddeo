@@ -20,6 +20,7 @@ return function (Router $router): void {
 
         $r->get('/workspaces', [WorkspaceController::class, 'index']);
         $r->post('/workspaces/{uuid}/switch', [WorkspaceController::class, 'switch']);
+        $r->patch('/workspaces/{uuid}/settings', [WorkspaceController::class, 'updateSettings']);
         $r->get('/storage', [WorkspaceController::class, 'storage']);
 
         $r->get('/projects', [ProjectController::class, 'apiIndex']);

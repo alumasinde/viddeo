@@ -32,6 +32,8 @@ final class AiController extends Controller
         return $this->view($request, 'ai.index', [
             'title' => 'AI assistant', 'tasks' => AiTasks::catalog(), 'usage' => $this->ai->usage($ws), 'availability' => $this->providers->availability(),
             'kits' => $this->kits->listForWorkspace($user, $ws), 'history' => $this->ai->history($user, $ws),
+            'canManage' => in_array($this->authz->workspaceRole((int) $user['id'], $ws), ['owner', 'admin'], true),
+            'workspaceUuid' => $this->workspace($request)['uuid'],
         ]);
     }
 

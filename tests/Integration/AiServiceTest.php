@@ -96,4 +96,39 @@ final class AiServiceTest extends TestCase
         $this->assertStringNotContainsString('sk-secret-value', json_encode($p));
         $this->assertStringNotContainsString('sk-secret-value', (string) $this->db->fetchValue("SELECT config_encrypted FROM ai_providers WHERE slug = 'broken-test'"));
     }
+
+    public function testWorkspaceSwitchTurnsAiOff(): void
+    {
+        $this->upgrade();
+        $uuid = (string) $this->db->fetchValue('SELECT uuid FROM workspaces WHERE id = ?', [$this->ws]);
+        app(WorkspaceService::class)->updateSettings($this->user, $uuid, ['ai_enabled' => false]);
+        $this->assertFalse(app(AiService::class)->available($this->ws));
+        try {
+            app(AiService::class)->generate($this->user, $this->ws, 'headline', 'Weekend SUV deals');
+            $this->fail('expected 403');
+        } catch (HttpException $e) {
+            $this->assertSame(403, $e->status());
+        }
+        app(WorkspaceService::class)->updateSettings($this->user, $uuid, ['ai_enabled' => true]);
+        $this->assertTrue(app(AiService::class)->available($this->ws));
+    }
+
+    public function testOfflineSpeechEnginesRoundTrip(): void
+    {
+        $driver = \App\Services\Ai\Drivers\LocalDriver::fromConfig((array) config('services.ai.local', []));
+        if ($driver === null || !$driver->supports('voice') || !$driver->supports('captions')) {
+            $this->markTestSkipped('Offline speech engines are not installed (scripts/install-local-ai.sh).');
+        }
+        $voice = $driver->voice('Call Nairobi Drive today.');
+        $this->assertSame('audio/mpeg', $voice['mime']);
+        $file = base_path('storage/temporary/ai/test-' . bin2hex(random_bytes(4)) . '.mp3');
+        file_put_contents($file, $voice['bytes']);
+        try {
+            $cues = $driver->transcribe($file, ['language' => 'en'])['cues'];
+        } finally {
+            @unlink($file);
+        }
+        $this->assertNotEmpty($cues);
+        $this->assertStringContainsStringIgnoringCase('nairobi', implode(' ', array_column($cues, 'text')));
+    }
 }

@@ -29,4 +29,10 @@ final class WorkspaceController extends Controller
     {
         return $this->json(['data' => $this->workspaces->storageSummary((int) $this->workspace($request)['id'])]);
     }
+
+    public function updateSettings(Request $request): Response
+    {
+        $data = $this->validate($request, ['ai_enabled' => 'required|bool']);
+        return $this->json(['data' => $this->workspaces->updateSettings($this->user($request), (string) $request->route('uuid'), $data)]);
+    }
 }

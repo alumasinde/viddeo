@@ -21,6 +21,15 @@ return [
     'ai' => [
         'openai' => ['api_key' => env('OPENAI_API_KEY', '')],
         'anthropic' => ['api_key' => env('ANTHROPIC_API_KEY', '')],
+        // Offline speech engines (scripts/install-local-ai.sh): no API key, nothing leaves the server.
+        'local' => [
+            'whisper_bin' => env('LOCAL_WHISPER_BIN', ''),
+            'whisper_model' => env('LOCAL_WHISPER_MODEL', ''),
+            'piper_bin' => env('LOCAL_PIPER_BIN', ''),
+            'piper_voices' => env('LOCAL_PIPER_VOICES', ''),
+            'threads' => (int) env('LOCAL_AI_THREADS', 4),
+            'timeout' => (int) env('LOCAL_AI_TIMEOUT', 1800),
+        ],
     ],
 
     'mpesa' => [

@@ -52,7 +52,7 @@ function show(req) {
     </div></div>${sections}`;
 }
 
-form.addEventListener('submit', async (e) => {
+form?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const body = Object.fromEntries([...new FormData(form)].filter(([, v]) => v !== ''));
   if (body.duration_s) body.duration_s = Number(body.duration_s);
@@ -65,7 +65,7 @@ form.addEventListener('submit', async (e) => {
   } catch (err) { box.innerHTML = `<div class="empty text-red-600">${escapeHtml(err.message)}</div>`; } finally { btn.disabled = false; }
 });
 
-box.addEventListener('click', async (e) => {
+box?.addEventListener('click', async (e) => {
   const t = e.target.closest('button');
   if (!t) return;
   if (t.dataset.copy) { await navigator.clipboard?.writeText(t.dataset.copy); toast(`Copied ${t.dataset.copy}`); }
@@ -84,7 +84,7 @@ box.addEventListener('click', async (e) => {
   }
 });
 
-$('#ai-history').addEventListener('click', async (e) => {
+$('#ai-history')?.addEventListener('click', async (e) => {
   const t = e.target.closest('[data-history]');
   if (t) show((await api('GET', `/api/v1/ai/requests/${t.dataset.history}`)).data);
 });
@@ -108,3 +108,10 @@ document.querySelectorAll('[data-media]').forEach((b) => b.addEventListener('cli
     if (data.status === 'completed') toast(`${b.dataset.media === 'image' ? 'Image' : 'Voiceover'} saved to Uploads.`); else toast('Generation failed. Please try again.', 'error');
   } catch (err) { toast(err.message, 'error'); } finally { b.disabled = false; }
 }));
+
+document.querySelector('[data-ai-switch]')?.addEventListener('change', async (e) => {
+  try {
+    await api('PATCH', `/api/v1/workspaces/${e.target.dataset.aiSwitch}/settings`, { ai_enabled: e.target.checked });
+    location.reload();
+  } catch (err) { toast(err.message, 'error'); e.target.checked = !e.target.checked; }
+});

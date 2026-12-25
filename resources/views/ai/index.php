@@ -3,6 +3,13 @@
   <div><h1 class="text-2xl font-semibold">AI creative assistant</h1><p class="text-sm text-ink-500">Draft headlines, copy, captions, scripts and storyboards, edit them, then turn them into a design or video.</p></div>
   <span class="chip bg-ink-100 text-ink-700" id="ai-usage"><?= $usage['enabled'] ? e($usage['used'] . ' / ' . ((int) $usage['limit'] < 0 ? '∞' : $usage['limit'])) . ' requests this month' : 'Not included in your plan' ?></span>
 </div>
+<?php if ($canManage): ?>
+  <label class="mt-4 inline-flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" class="h-4 w-4 accent-brand-600" data-ai-switch="<?= e($workspaceUuid) ?>" <?= $aiOn ? 'checked' : '' ?>> AI tools are <?= $aiOn ? 'on' : 'off' ?> for this workspace</label>
+<?php endif; ?>
+<?php if (!$aiOn): ?>
+  <div class="mt-4 rounded-xl border border-ink-200 bg-white p-6 text-sm text-ink-600">AI tools are turned off for this workspace. Every editor feature still works; the AI buttons are hidden.<?= $canManage ? ' Use the switch above to turn them back on.' : ' Ask a workspace admin to turn them on.' ?></div>
+<?php $this->start('scripts'); ?><script type="module" src="<?= asset('js/pages/ai.js') ?>"></script><?php $this->stop(); ?>
+<?php return; endif; ?>
 <?php if (!$usage['enabled']): ?><div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">The AI assistant is available on the Creator plan and above.</div><?php endif; ?>
 <div class="mt-6 grid gap-6 lg:grid-cols-[380px_1fr]">
   <form id="ai-form" class="card space-y-3 p-5">

@@ -239,6 +239,7 @@ foreach ($fonts as $family => $category) {
 // ---- AI providers (disabled until configured by an admin) --------------------
 $providers = [
     'mock' => ['Built-in offline assistant', 'mock', ['text'], true, 1000],
+    'local' => ['Offline speech engines (Whisper + Piper)', 'local', ['voice', 'captions'], true, 500],
     'openai' => ['OpenAI', 'openai', ['text', 'image', 'voice', 'captions'], false, 10],
     'anthropic' => ['Anthropic Claude', 'anthropic', ['text'], false, 20],
 ];
